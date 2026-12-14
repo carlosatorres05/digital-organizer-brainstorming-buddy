@@ -183,5 +183,78 @@ class JobCVTests(unittest.TestCase):
         self.assertIn("<h2>Proyectos y experiencia</h2>", job_cvs.render_html(job_cvs.read_cv(CV), person, "es"))
 
 
+# 0.1.104: the AI offers more bullets and projects than it uses; the owner switches them on and off and the PDF is made again.
+CHOICES = {**CV, "experiencia": [
+    {"titulo": "DOBBY — personal AI workbench", "lugar": "Personal project", "fechas": "2026", "usar": True,
+     "puntos": [{"texto": "Defined requirements and tests for a Python app.", "usar": True},
+                {"texto": "Built a phone app synced through Google Drive.", "usar": True},
+                {"texto": "Wrote 1,000+ automated tests.", "usar": False}]},
+    {"titulo": "Horizon / CityHack2026", "lugar": "Team hackathon", "usar": True, "puntos": [{"texto": "Built the React interface.", "usar": True}]},
+    {"titulo": "Rhythm Runner", "lugar": "Personal game", "usar": False, "puntos": [{"texto": "Designed the levels in Unity.", "usar": False}]}]}
+
+
+class BulletTests(JobCVTests):
+    def make(self, answer=CHOICES):
+        writer = self.use()
+        writer.cv = json.dumps(answer)
+        return self.jobs.cvs.for_vacancy({"vacancy_id": "v1"})["cv"]
+
+    def test_the_ai_offers_more_than_it_uses_and_only_what_is_on_is_printed(self):
+        cv = self.make()
+        self.assertTrue(cv["editable"])
+        self.assertIn('"usar":false', self.writer.calls[0]["prompt"])  # The prompt asks for options left out.
+        page = self.printer.calls[0]
+        self.assertIn("Built a phone app", page); self.assertNotIn("1,000+", page); self.assertNotIn("Rhythm Runner", page)
+        parts = self.jobs.cvs.bullets(cv["id"])
+        self.assertEqual([(row["title"], row["on"], row["ai"]) for row in parts["experience"]],
+                         [("DOBBY — personal AI workbench", True, True), ("Horizon / CityHack2026", True, True), ("Rhythm Runner", False, False)])
+        self.assertEqual([(point["on"], point["ai"]) for point in parts["experience"][0]["points"]], [(True, True), (True, True), (False, False)])
+        self.assertGreater(parts["words"], 10)
+
+    def test_switching_bullets_prints_the_pdf_again_without_any_ai(self):
+        cv = self.make()
+        calls = len(self.writer.calls)
+        choice = {"id": cv["id"], "education": [{"on": True, "points": []}],
+                  "experience": [{"on": True, "points": [True, False, True]}, {"on": False, "points": [True]}, {"on": True, "points": [True]}]}
+        result = self.jobs.cvs.choose(choice)
+        self.assertEqual(len(self.writer.calls), calls)  # No AI.
+        page = self.printer.calls[-1]
+        self.assertIn("1,000+", page); self.assertIn("Rhythm Runner", page)
+        self.assertNotIn("Built a phone app", page); self.assertNotIn("CityHack", page)
+        self.assertEqual(result["pages"], 1)
+        self.assertEqual([point["ai"] for point in result["experience"][0]["points"]], [True, True, False])  # «✨ IA» stays where the AI put it.
+        with self.store.connection() as db:
+            text = db.execute("SELECT text FROM job_cvs WHERE id=?", (cv["id"],)).fetchone()["text"]
+        self.assertIn("1,000+", text); self.assertNotIn("CityHack", text)  # The next comparison reads the new CV.
+        self.assertEqual(self.jobs.cvs.bullets(cv["id"])["experience"][1]["on"], False)
+
+    def test_wrong_choices_and_uploaded_pdfs_are_refused(self):
+        cv = self.make()
+        for wrong in ({"experience": [], "education": [{"on": True, "points": []}]},
+                      {"experience": [{"on": True, "points": [True]}] * 3, "education": [{"on": True, "points": []}]},
+                      {"experience": [{"on": "sí", "points": [True, True, False]}, {"on": True, "points": [True]}, {"on": False, "points": [False]}],
+                       "education": [{"on": True, "points": []}]}):
+            with self.assertRaisesRegex(job_cvs.CVError, "cambió"):
+                self.jobs.cvs.choose({"id": cv["id"], **wrong})
+        with self.assertRaisesRegex(job_cvs.CVError, "al menos una"):
+            self.jobs.cvs.choose({"id": cv["id"], "education": [{"on": False, "points": []}],
+                                  "experience": [{"on": False, "points": [True, True, False]}, {"on": False, "points": [True]}, {"on": False, "points": [False]}]})
+        mine = self.upload()["cv"]
+        self.assertFalse(mine["editable"])
+        with self.assertRaisesRegex(job_cvs.CVError, "Solo los CV que hizo DOBBY"):
+            self.jobs.cvs.bullets(mine["id"])
+
+    def test_older_cvs_and_answers_with_plain_bullets_still_work(self):
+        cv = self.make(CV)  # Plain strings: every bullet is on and chosen by the AI.
+        parts = self.jobs.cvs.bullets(cv["id"])
+        self.assertTrue(all(point["on"] and point["ai"] for row in parts["experience"] for point in row["points"]))
+        old = {"focus": "x", "summary": "y", "experience": [{"titulo": "A", "puntos": ["uno", "dos"]}], "education": []}
+        self.assertEqual(job_cvs.bullet_parts(old)["experience"][0]["points"], [{"text": "uno", "on": True, "ai": True}, {"text": "dos", "on": True, "ai": True}])
+        self.assertIn("dos", job_cvs.cv_text(old))
+        many = {**CV, "experiencia": [{"titulo": "A", "puntos": [{"texto": f"p{n}", "usar": True} for n in range(6)]}]}
+        row = job_cvs.read_cv(many)["experience"][0]
+        self.assertEqual(row["puntos"], ["p0", "p1", "p2", "p3"])  # At most 4 on; the rest stay as options.
+
+
 if __name__ == "__main__":
     unittest.main()

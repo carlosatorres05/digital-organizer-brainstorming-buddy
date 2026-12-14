@@ -1248,3 +1248,24 @@ body.solo-app .utility-panel>.page,body.solo-app .utility-panel>section{max-widt
 .profile-detail{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:12px}
 .profile-detail strong{display:block;margin-bottom:4px}.profile-detail p{margin:3px 0}.profile-detail .warn-line{color:var(--fg-e8913a,#e8913a)}
 .profile-legend{margin:0}
+/* 0.1.104: «Tu modo» (Estudio and yours) beside Normal / free mode; it lights up when a mode is on. */
+.composer-study.active{color:var(--ink);background-color:var(--surface-raised)}
+@media(max-width:560px){.composer-bottom{grid-template-columns:28px 28px minmax(0,1fr) auto 30px}.composer-bottom>.composer-study{order:9;grid-column:1/-1;justify-self:start;max-width:100%}}
+/* 0.1.104: Elegir viñetas — each bullet is a chip you switch on and off; ✨ IA marks what the AI chose. */
+.cv-pick{flex:1 1 100%;display:flex;flex-direction:column;gap:8px;margin-top:4px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-raised)}
+.cv-pick h4{margin:6px 0 0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cv-pick-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}.cv-pick-head strong{font-size:13px}
+.cv-pick-ai{font-size:11px;color:var(--muted)}
+.cv-pick-entry{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.cv-pick-entry.off{opacity:.55}
+.cv-pick-title{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;cursor:pointer}.cv-pick-title input{margin:0}.cv-pick-title .fine{font-size:11px}
+.cv-pick-points{display:flex;flex-direction:column;gap:5px;padding-left:22px}
+.cv-point{display:flex;align-items:flex-start;gap:7px;width:100%;min-height:0;padding:6px 9px;border:1px dashed var(--line);border-radius:8px;background:transparent;color:var(--muted);font-size:12px;line-height:1.35;text-align:left;cursor:pointer}
+.cv-point.on{border-style:solid;border-color:var(--accent);color:var(--ink);background:var(--soft)}
+.cv-point:disabled{cursor:default}
+.cv-point-mark{flex:0 0 14px;font-weight:700}.cv-point.on .cv-point-mark{color:var(--accent)}
+.cv-ai-badge{margin-left:auto;flex:0 0 auto;padding:0 6px;border-radius:99px;font-size:10px;line-height:17px;color:var(--fg-c9a7ff,#c9a7ff);border:1px solid var(--bd-6b4fa8,#6b4fa8)}
+.cv-pick-warn{margin:0;font-size:11px;color:var(--fg-e8913a,#e8913a)}
+.cv-pick-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px}
+.cv-pick-words{margin-right:auto;font-size:12px;color:var(--muted)}.cv-pick-words.warn{color:var(--fg-e8913a,#e8913a)}
+.cv-pick-note{margin:0}

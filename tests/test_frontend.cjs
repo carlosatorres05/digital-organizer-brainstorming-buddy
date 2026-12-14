@@ -1172,7 +1172,7 @@ test("one Auto button opens all configuration fields without sending or changing
   const h=harness(); h.nodes.get("task").value="Mi borrador"; h.nodes.get("details").value="Referencia";
   h.run("pendingChat={id:'retry-id',fingerprint:'same-request'};renderConfiguration()");
   assert.equal(h.nodes.get("configuration-summary").textContent,"Auto");
-  assert.equal(h.document.querySelector(".composer").querySelectorAll("select").length,1);
+  assert.equal(h.document.querySelector(".composer").querySelectorAll("select").length,2);  // 0.1.104: Modo de DOBBY and Tu modo.
   assert.ok(h.document.querySelector(".composer").contains(h.nodes.get("persona")));
   assert.equal(h.nodes.get("provider").hidden,true);assert.equal(h.nodes.get("model").hidden,true);
   assert.equal(h.nodes.get("destination-model").tagName,"BUTTON");
@@ -4599,7 +4599,7 @@ test("projects inside projects: only the top ones on the home page, the classes 
   h.run("parentOptions($('knowledge-project-parent'),null,5)");
   assert.deepEqual(h.nodes.get("knowledge-project-parent").children.map(option=>option.textContent),["Arriba de todo (no va dentro de otro)"]);
 });
-test("your modes: in Modo de DOBBY, sent with the message, chosen by the project on entering, and made in Ajustes → Modos",async()=>{
+test("your modes: in Tu modo (beside Normal / {{free_mode}}), sent with the message, chosen by the project on entering, and made in Ajustes → Modos",async()=>{
   const h=harness();
   const projects=[{id:4,name:"Sin proyecto",kind:"general",pinned:0,path:"Sin proyecto",depth:0,start_mode:""},
     {id:5,name:"Maestría",goal:"Terminar la maestría.",kind:"",pinned:1,parent_id:null,path:"Maestría",depth:0,default_mode:"mode:1",start_mode:"mode:1"}];
@@ -4615,26 +4615,28 @@ test("your modes: in Modo de DOBBY, sent with the message, chosen by the project
     return {items:[]};
   });
   h.run(`state={projects:${JSON.stringify(projects)},custom_modes:${JSON.stringify(modes)}};renderPersonaOptions();populateProjects(4)`);
-  const persona=h.nodes.get("persona"),labels=()=>persona.children.map(option=>option.textContent);
-  assert.deepEqual(labels(),["Normal","📚 Aprender","😤 Harto","{{free_mode}}","＋ Tus modos…"]);
-  await h.run("loadProject(false)");assert.equal(persona.value,"normal");
+  const persona=h.nodes.get("persona"),study=h.nodes.get("study-mode"),labels=()=>study.children.map(option=>option.textContent);
+  // 0.1.104: two selectors. Modo de DOBBY is Normal or free mode; Tu modo is none or one of yours.
+  assert.deepEqual(persona.children.map(option=>option.textContent),["Normal","{{free_mode}}"]);
+  assert.deepEqual(labels(),["Sin modo","📚 Aprender","😤 Harto","＋ Tus modos…"]);
+  await h.run("loadProject(false)");assert.equal(persona.value,"normal");assert.equal(study.value,"");
   // Entering Maestría: it starts in Aprender. «Ya me harté»: Harto, and it goes with the message.
   h.nodes.get("project").value="5";await h.nodes.get("project").onchange();
-  assert.equal(persona.value,"mode:1");assert.equal(h.read("draftForSend().custom_mode"),1);
-  persona.value="mode:2";persona.dispatchEvent({type:"change"});
-  assert.equal(persona.value,"mode:2");assert.equal(h.read("draftForSend().custom_mode"),2);assert.equal(h.read("draftForSend().persona===undefined"),true);
-  // A new chat in the same project keeps Harto; Normal sends no mode at all.
-  await h.run("loadConversation()");assert.equal(persona.value,"mode:2");
-  persona.value="normal";persona.dispatchEvent({type:"change"});assert.equal(h.read("'custom_mode' in draftForSend()"),false);
-  // Back to «Sin proyecto»: Normal.
-  persona.value="mode:2";persona.dispatchEvent({type:"change"});
-  h.nodes.get("project").value="4";await h.nodes.get("project").onchange();assert.equal(persona.value,"normal");
+  assert.equal(study.value,"mode:1");assert.equal(h.read("draftForSend().custom_mode"),1);
+  study.value="mode:2";study.dispatchEvent({type:"change"});
+  assert.equal(study.value,"mode:2");assert.equal(h.read("draftForSend().custom_mode"),2);assert.equal(h.read("draftForSend().persona===undefined"),true);
+  // A new chat in the same project keeps Harto; «Sin modo» sends no mode at all.
+  await h.run("loadConversation()");assert.equal(study.value,"mode:2");
+  study.value="";study.dispatchEvent({type:"change"});assert.equal(h.read("'custom_mode' in draftForSend()"),false);
+  // Back to «Sin proyecto»: no mode.
+  study.value="mode:2";study.dispatchEvent({type:"change"});
+  h.nodes.get("project").value="4";await h.nodes.get("project").onchange();assert.equal(study.value,"");assert.equal(persona.value,"normal");
   // An answer says which mode it used.
   h.run(`messages=[{role:"user",content:"Hola"},{role:"assistant",content:"Pista: mira la derivada.",provider:"ChatGPT",custom_mode:{id:1,name:"Aprender",icon:"📚"}}];renderConversation()`);
   assert.match(h.nodes.get("conversation").textContent,/· 📚 Aprender/);
   // «＋ Tus modos…» opens Ajustes → Modos and keeps the mode as it was.
-  persona.value="__modes__";persona.dispatchEvent({type:"change"});await tick();await tick();
-  assert.equal(persona.value,"normal");assert.equal(h.read("settingsTab"),"modes");
+  study.value="__modes__";study.dispatchEvent({type:"change"});await tick();await tick();
+  assert.equal(study.value,"");assert.equal(h.read("settingsTab"),"modes");
   const panel=h.document.querySelectorAll(".settings-panel").find(item=>item.dataset.settingsPanel==="modes");
   assert.equal(panel.hidden,false);assert.match(panel.textContent,/Tus modos/);assert.match(panel.textContent,/📚Aprender/);
   const add=panel.querySelector(".mode-new");
@@ -5876,9 +5878,9 @@ test("0.1.82: modes in groups, like Grok: the bar shows Estudio and its dots swi
   const modes = [{id:1,name:"Aprender",icon:"📚",rules:"Solo pistas."},{id:2,name:"Harto",icon:"😤",rules:"Todo de una vez."},{id:3,name:"Examen",icon:"📝",rules:"Preguntas."}];
   let groups = [{id:1,name:"Estudio",icon:"📚",modes:[1,2]}];
   h.run(`state={projects:[],custom_modes:${JSON.stringify(modes)},mode_groups:${JSON.stringify(groups)}};renderPersonaOptions()`);
-  const persona = h.nodes.get("persona"), dots = h.nodes.get("persona-dots");
+  const persona = h.nodes.get("study-mode"), dots = h.nodes.get("persona-dots");
   const labels = () => persona.children.map(option => option.textContent);
-  same(labels(), ["Normal", "📚 Estudio", "📝 Examen", "{{free_mode}}", "＋ Tus modos…"]);
+  same(labels(), ["Sin modo", "📚 Estudio", "📝 Examen", "＋ Tus modos…"]);
   assert.equal(dots.hidden, true);
   persona.value = "mode:1"; persona.dispatchEvent({type:"change"});
   assert.equal(dots.hidden, false);
@@ -5889,11 +5891,17 @@ test("0.1.82: modes in groups, like Grok: the bar shows Estudio and its dots swi
   same(dots.children.map(dot => dot.getAttribute("aria-pressed")), ["false", "true"]);
   assert.equal(h.run("modeLabel('mode:2')"), "😤 Estudio · Harto");
   // Leaving and coming back to Estudio keeps Harto, the one chosen last.
-  persona.value = "normal"; persona.dispatchEvent({type:"change"});
+  persona.value = ""; persona.dispatchEvent({type:"change"});
   assert.equal(dots.hidden, true);
   assert.equal(persona.children[1].value, "mode:2");
   persona.value = "mode:3"; persona.dispatchEvent({type:"change"});
   assert.equal(dots.hidden, true);  // A mode without a group has no dots.
+  // 0.1.104: free mode and Estudio go together: the message carries both, and turning free mode off keeps the mode.
+  persona.value = "mode:1"; persona.dispatchEvent({type:"change"});
+  h.run('$("persona").value="elfo";lastPersona="elfo"');
+  same([h.run("draftForSend().persona"), h.run("draftForSend().custom_mode")], ["elfo", 1]);
+  h.run("resetElfMode()");
+  same([h.nodes.get("persona").value, persona.value], ["normal", "mode:1"]);
   // Ajustes → Modos: groups, and the group of each mode.
   h.api(async (url, data) => {
     if (url === "/api/modes/group") { groups = [...groups, {id:2, name:data.name, icon:data.icon, modes:[]}]; return groups[1]; }
@@ -6049,6 +6057,51 @@ test("0.1.88: «CV para esta plaza» gives a CV he already has or a new one, and
   assert.match(h.nodes.get("cv-add-status").textContent, /Agregado: «CV manufactura»/);
 });
 
+test("0.1.104: «Elegir viñetas»: bullets are chips you switch on and off, ✨ IA marks the AI's picks, and the PDF is made again", async () => {
+  const h = harness();
+  const made = {id:"cv2", title:"Automation Developer Intern · Acme Metals", focus:"Programación", language:"en", source:"dobby", provider:"Gemini",
+                pdf:true, html:true, pages:1, used:[], text_chars:1500, editable:true, created_at:"2026-12-10T18:10:00Z"};
+  const mine = {id:"cv1", title:"CV software", focus:"Programación", language:"en", source:"subido", pdf:true, html:false, pages:1, used:[], text_chars:900,
+                editable:false, created_at:"2026-12-10T18:00:00Z"};
+  const parts = {education:[{title:"MSc AI (in progress)", place:"Hull", dates:"2026", on:true, ai:true, points:[]}],
+                 experience:[{title:"DOBBY", place:"Personal project", dates:"2026", on:true, ai:true,
+                              points:[{text:"Defined requirements and tests.", on:true, ai:true}, {text:"Wrote 1,000+ automated tests.", on:false, ai:false}]},
+                             {title:"Rhythm Runner", place:"Personal game", dates:"", on:false, ai:false, points:[{text:"Designed the levels.", on:false, ai:false}]}]};
+  h.api(async (url, data) => {
+    if (url === "/api/jobs/cvs/bullets") return {id:data.id, words:300, ...JSON.parse(JSON.stringify(parts))};
+    if (url === "/api/jobs/cvs/choose") {
+      const back = JSON.parse(JSON.stringify(parts));
+      ["education", "experience"].forEach(key => back[key].forEach((row, index) => { row.on = data[key][index].on; row.points.forEach((point, n) => { point.on = data[key][index].points[n]; }); }));
+      return {cv:made, pages:1, printed:true, words:320, ...back};
+    }
+    return jobsState({vacancies:[], cvs:{items:[made, mine], removed:[], focus_hints:[]}});
+  });
+  await h.run("refreshJobs()");
+  const row = id => h.nodes.get("jobs-cvs-list").querySelectorAll(".cv-row").find(node => node.dataset.id === id);
+  assert.equal(row("cv1").querySelectorAll("button").some(node => node.textContent === "✏️ Elegir viñetas"), false);  // A PDF of his: nothing to choose.
+  await row("cv2").querySelectorAll("button").find(node => node.textContent === "✏️ Elegir viñetas").onclick(); await tick();
+  let panel = row("cv2").querySelector(".cv-pick");
+  assert.match(panel.textContent, /Formación.*MSc AI.*Proyectos y experiencia.*DOBBY.*Rhythm Runner/s);
+  let chips = panel.querySelectorAll(".cv-point");
+  same(chips.map(chip => [chip.getAttribute("aria-pressed"), chip.textContent.includes("✨ IA")]), [["true", true], ["false", false], ["false", false]]);
+  assert.equal(chips[2].disabled, true);  // Rhythm Runner is off: its bullets wait.
+  const save = () => row("cv2").querySelector(".cv-pick").querySelectorAll("button").find(node => /Guardar y rehacer PDF|Rehaciendo/.test(node.textContent));
+  assert.equal(save().disabled, true);  // Nothing changed yet.
+  chips[1].onclick();
+  const entries = row("cv2").querySelector(".cv-pick").querySelectorAll(".cv-pick-entry");
+  entries[2].querySelector("input").checked = true; entries[2].querySelector("input").onchange();
+  panel = row("cv2").querySelector(".cv-pick");
+  assert.match(panel.querySelector(".cv-pick-words").textContent, /≈ 3\d\d palabras · cabe en una página/);
+  assert.equal(save().disabled, false);
+  await save().onclick(); await tick();
+  same(h.apiCalls.find(([url]) => url === "/api/jobs/cvs/choose")[1], {id:"cv2", education:[{on:true, points:[]}],
+       experience:[{on:true, points:[true, true]}, {on:true, points:[false]}]});
+  assert.match(row("cv2").querySelector(".cv-pick").textContent, /Listo: el PDF se rehízo en 1 página/);
+  // «Volver a lo de la IA» puts back what the AI chose.
+  row("cv2").querySelector(".cv-pick").querySelectorAll("button").find(node => node.textContent === "Volver a lo de la IA").onclick();
+  same(row("cv2").querySelector(".cv-pick").querySelectorAll(".cv-point").map(chip => chip.getAttribute("aria-pressed")), ["true", "false", "false"]);
+});
+
 test("0.1.89: Conexiones is a tab of Ajustes; the rail has no Conexiones button and old links still get there", async () => {
   const h = harness();
   h.api(async url => {
@@ -6122,6 +6175,37 @@ test("0.1.92: phone Empleo shows stars and the verdict, folds the rest and asks 
   tool.querySelectorAll("button").find(node => node.textContent === "Calificar").dispatchEvent({type:"click"});
   await tick();
   assert.deepEqual(writes.at(-1).job_requests.map(item => item.kind).sort(), ["cv", "rate"]);
+});
+
+test("0.1.104: phone LinkedIn shows drafts, scheduled and published posts and asks the PC to write, edit, publish and schedule, with «¿Seguro?» first", async () => {
+  const writes = [];
+  const pc = {format:"dobby-pc-1", applied:[], game:{events:[]}, featured:[], vacancies:[], cvs:[], job_answers:{},
+    linkedin:{connected:true, name:"Ana Prueba", profile_url:"https://www.linkedin.com/in/carlos/", topics:[{id:"brazo", title:"Brazo robótico"}],
+      posts:[{id:"d1", title:"Post de LinkedIn · Brazo", text:"Terminé mi brazo robótico.", rev:"r1", status:"draft", photos:2, provider:"Gemini", warnings:[]},
+             {id:"d2", title:"Post de LinkedIn · Visión", text:"Clasificador con OpenCV.", rev:"r2", status:"scheduled", scheduled_at:"2026-12-20T09:30:00+00:00", schedule:"s2", photos:0, warnings:[]},
+             {id:"d0", title:"Post de LinkedIn · Hackathon", text:"Ganamos.", rev:"r0", status:"published", published_at:"2026-12-01T10:00:00+00:00", photos:0, warnings:[]}]}};
+  const h = phoneBrowser({datos:() => ({pc:JSON.stringify(pc), celular:null, vivo:null}), guardar:text => { writes.push(JSON.parse(text)); return text; }});
+  await tick();
+  h.document.querySelector('.m-nav[data-tab="jobs"]').dispatchEvent({type:"click"});
+  const tool = () => h.nodes.get("m-jobs").querySelectorAll(".m-li")[0];
+  const post = id => tool().querySelectorAll(".m-li-post").find(card => card.textContent.includes(id));
+  const press = (card, label) => card.querySelectorAll("button").find(node => node.textContent === label).dispatchEvent({type:"click"});
+  assert.match(tool().textContent, /LinkedIn · 2 por publicar/);
+  assert.match(tool().textContent, /Conectado como Ana Prueba/);
+  assert.match(tool().textContent, /Por publicar · 2.*Brazo.*Borrador.*📷 2 fotos.*Visión.*Programado.*Publicados · 1.*Hackathon.*Publicado/s);
+  // «Publicar» asks first; only «Sí, publicar» sends the request, confirmed, with the text revision he saw.
+  press(post("Brazo"), "🚀 Publicar");
+  assert.match(post("Brazo").textContent, /¿Publicar ahora en LinkedIn\?.*con 2 fotos.*Ana Prueba/s);
+  assert.equal(writes.length, 0);
+  press(post("Brazo"), "Sí, publicar"); await tick();
+  same(writes.at(-1).job_requests.map(item => [item.kind, item.draft, item.rev, item.confirmed]), [["li_publish", "d1", "r1", true]]);
+  assert.match(post("Brazo").textContent, /⏳ Tu PC lo está haciendo/);
+  // Cancel the scheduled one, and ask for a new post about a project.
+  press(post("Visión"), "Cancelar programación"); await tick();
+  assert.deepEqual(writes.at(-1).job_requests.map(item => item.kind).sort(), ["li_cancel", "li_publish"]);
+  press(tool(), "Escribir con IA en mi PC"); await tick();
+  const written = writes.at(-1).job_requests.find(item => item.kind === "li_post");
+  assert.equal(written.project, "brazo");
 });
 
 test("Mexico Thursday and London Friday use the same instant and convert 274 coins for display", () => {

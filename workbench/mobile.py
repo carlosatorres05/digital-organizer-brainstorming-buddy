@@ -53,6 +53,10 @@ VACANCY_FIELDS = ("id", "title", "employer", "location", "mode", "hours", "contr
                   "url", "state", "stars", "score", "notes", "sources", "link_status")
 RESTART_AFTER = timedelta(hours=2)  # 0.1.98: a saved new version restarts DOBBY by itself after 2 h, when nothing is running.
 JOB_KINDS = ("rate", "cv", "cv_add")  # 0.1.92: what the phone asks the PC to do in Empleo (it needs the PC's AIs).
+# 0.1.104: LinkedIn from the phone. A new post (AI), saving a text, publishing, scheduling and cancelling, always done by the PC.
+LINKEDIN_KINDS = ("li_post", "li_save", "li_publish", "li_schedule", "li_cancel")
+LINKEDIN_FRESH = timedelta(days=2)  # A «Publicar» or «Programar» older than this is not done: the owner confirms again.
+POSTS_SHOWN, PUBLISHED_SHOWN = 25, 15
 JOB_ANSWERS_KEPT = 40
 CV_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 HEARTBEAT = timedelta(minutes=30)  # Even with nothing new, pc.json says now and then that the PC is alive.
@@ -233,6 +237,34 @@ def phone_rating(item):
 def phone_cv(cv):
     return {key: cv.get(key) for key in ("id", "title", "focus", "language", "pages", "pdf", "source", "vacancy_title", "created_at")} | {
         "used": len(cv.get("used") or [])}
+
+
+def text_rev(text):
+    """A short fingerprint of a post's text: the phone sends it back, so a text changed on the PC is never overwritten."""
+    return hashlib.sha256(str(text or "").encode("utf-8")).hexdigest()[:16]
+
+
+def phone_linkedin(state):
+    """LinkedIn for the phone (0.1.104): the account, the posts (drafts, scheduled, published) and the topics for a new one."""
+    account, posts = state.get("linkedin") or {}, []
+    for draft in state.get("drafts") or []:
+        if draft.get("kind") != "linkedin_post":
+            continue
+        schedule = draft.get("schedule") or {}
+        status = ("published" if draft.get("published_at") else "scheduled" if schedule.get("status") == "scheduled" and draft.get("publish_state") == "scheduled"
+                  else "busy" if draft.get("publish_state") else "draft")
+        timeline = ((draft.get("editorial") or {}).get("timeline") or [])
+        posts.append({"id": draft["id"], "title": draft.get("title") or "Post de LinkedIn", "text": str(draft.get("content") or "")[:3000],
+                      "rev": text_rev(draft.get("content")), "status": status, "photos": len(draft.get("images") or []),
+                      "created_at": draft.get("created_at"), "published_at": draft.get("published_at"), "project": draft.get("project_id"),
+                      "scheduled_at": schedule.get("scheduled_at") if status == "scheduled" else None,
+                      "schedule": schedule.get("id") if status == "scheduled" else None, "provider": draft.get("provider"),
+                      "warnings": [str(issue.get("message") or "")[:200] for issue in timeline if issue.get("blocking")][:2]})
+    published = sorted((post for post in posts if post["status"] == "published"), key=lambda post: str(post["published_at"]), reverse=True)
+    waiting = [post for post in posts if post["status"] != "published"]
+    topics = [{"id": item.get("id"), "title": item.get("title")} for item in ((state.get("profile") or {}).get("projects") or []) if item.get("id")]
+    return {"connected": bool(account.get("connected")), "name": account.get("name"), "profile_url": account.get("profile_url") or "",
+            "posts": waiting[:POSTS_SHOWN] + published[:PUBLISHED_SHOWN], "topics": topics[:30]}
 
 
 def task_id(value):
@@ -493,7 +525,7 @@ class MobileSync:
                 "featured": [item["id"] for item in (state.get("featured") or {}).get("items") or []],
                 "region": region.of(self.store).prefs, "appearance": self.appearance(), "applied": sorted(self._get("applied", [])), "answers": self._get("answers", {}),
                 "chats": self._chats(), "cvs": [phone_cv(cv) for cv in cvs], "job_answers": self._get("job_answers", {}),
-                "elf_questions": self.elf_questions()}
+                "elf_questions": self.elf_questions(), "linkedin": phone_linkedin(state)}
 
     def _chats(self):
         """The PC's newest chats, for the phone: title, project, and their last messages as text."""
@@ -592,9 +624,10 @@ class MobileSync:
             self._set("restart_asked", sorted(set(self._get("restart_asked", [])) | set(asked))[-50:])
         asked = {item["id"]: item for item in self._get("job_requests", [])}
         for item in mine.get("job_requests") or []:
-            if isinstance(item, dict) and item.get("kind") in JOB_KINDS and str(item.get("id") or "") and str(item["id"]) not in asked:
+            if isinstance(item, dict) and item.get("kind") in JOB_KINDS + LINKEDIN_KINDS and str(item.get("id") or "") and str(item["id"]) not in asked:
                 asked[str(item["id"])[:80]] = {key: item.get(key) for key in ("id", "kind", "text", "url", "title", "employer", "vacancy", "new",
-                                                                              "file", "name", "focus", "language", "at")}
+                                                                              "file", "name", "focus", "language", "at", "draft", "rev", "project",
+                                                                              "when", "schedule", "confirmed")}
         self._set("job_requests", sorted(asked.values(), key=lambda item: str(item.get("at") or ""))[-JOB_ANSWERS_KEPT * 2:])
         if isinstance(mine.get("region"), dict) and mine["region"].get("updated_at") and hasattr(self.store, "region"):
             self.store.region.save(mine["region"])
@@ -859,6 +892,8 @@ class MobileSync:
                         result = self.jobs.insights.rate({key: item.get(key) for key in ("text", "url", "title", "employer")})
                         answer.update({"vacancy": result["vacancy"]["id"], "title": result["vacancy"].get("title"), "verdict": result["verdict"],
                                        "rating": phone_rating(result["vacancy"]), "by_ai": result["by_ai"], "note": result.get("error")})
+                    elif item["kind"] in LINKEDIN_KINDS:
+                        answer.update(self._linkedin(item))
                     elif item["kind"] == "cv":
                         result = self.jobs.cvs.for_vacancy({"vacancy_id": str(item.get("vacancy") or ""), "new": bool(item.get("new"))})
                         answer.update({"vacancy": str(item.get("vacancy")), "action": result["action"], "cv": phone_cv(result["cv"]),
@@ -889,6 +924,47 @@ class MobileSync:
             return answer
         finally:
             self._answering.release()
+
+    def _linkedin(self, item):
+        """One LinkedIn request from the phone. Publishing and scheduling need the phone's confirmation, a fresh request and the
+        same text the PC has (rev): otherwise nothing is sent and the answer says why."""
+        kind, draft = item["kind"], str(item.get("draft") or "")
+        if kind == "li_post":
+            made = self.jobs.draft("linkedin_post", None, str(item.get("project") or "") or None)
+            return {"draft": made["id"], "title": made["title"], "provider": made.get("provider")}
+        if kind == "li_cancel":
+            self.jobs.posts.cancel(str(item.get("schedule") or ""))
+            return {"draft": draft, "done": "Programación cancelada."}
+        with self.store.connection() as db:
+            row = db.execute("SELECT content, title FROM job_drafts WHERE id=? AND kind='linkedin_post'", (draft,)).fetchone()
+        if row is None:
+            raise JobError("Ese post ya no está en tu PC.")
+        if str(item.get("rev") or "") != text_rev(row["content"]):
+            raise JobError("El texto cambió en tu PC después de que lo viste. Revisa el post de nuevo en el celular.")
+        result = {"draft": draft, "title": row["title"]}
+        if kind == "li_save":
+            self.jobs.edits.save(draft, str(item.get("text") or ""))
+            return result | {"done": "Texto guardado."}
+        if item.get("confirmed") is not True:
+            raise JobError("Falta tu confirmación en el celular.")
+        try:
+            asked = datetime.fromisoformat(str(item.get("at") or ""))
+        except ValueError:
+            asked = None
+        if asked is None or self.clock() - asked.astimezone(timezone.utc) > LINKEDIN_FRESH:
+            raise JobError("Lo pediste hace más de 2 días; no se publicó. Si aún lo quieres, confírmalo otra vez en el celular.")
+        with self.store.connection() as db:
+            photos = [photo["id"] for photo in db.execute("SELECT id FROM job_draft_images WHERE draft_id=? ORDER BY rowid", (draft,))]
+        if kind == "li_publish":
+            self.jobs.linkedin_publish(draft, row["content"], True, photos)
+            return result | {"done": "Publicado en LinkedIn."}
+        preview = self.jobs.posts.preview({"items": [{"draft_id": draft, "text": row["content"], "image_ids": photos}],
+                                           "start_local": str(item.get("when") or ""), "interval": 1, "unit": "days"})
+        blocking = [issue["message"] for entry in preview["plan"]["items"] for issue in entry["advice"]["timeline"] if issue["blocking"]]
+        if blocking:
+            raise JobError("Revisa las fechas del texto antes de programarlo: " + blocking[0])
+        self.jobs.posts.confirm({"confirmed": True, "approval": preview["approval"], "plan": preview["plan"]})
+        return result | {"done": "Programado.", "scheduled_at": preview["plan"]["items"][0]["at"]}
 
     def _export_cvs(self, folder, cvs):
         """The PDFs of «Tus CV» go to DOBBY-celular/cvs/<id>.pdf, so the phone can download them (Code.gs cvPdf)."""

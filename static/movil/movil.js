@@ -778,10 +778,12 @@
     jobAsked().forEach(function (request) {
       var answer = jobAnswers()[request.id];
       if (!answer) return;
-      var text = answer.error ? answer.error : request.kind === "rate" ? (VERDICTS[answer.verdict] || "") + " · " + (answer.title || "")
+      var linkedin = /^li_/.test(request.kind);
+      var text = answer.error ? answer.error : linkedin ? (answer.done || "Post nuevo: «" + (answer.title || "") + "»") : request.kind === "rate" ? (VERDICTS[answer.verdict] || "") + " · " + (answer.title || "")
         : request.kind === "cv" ? (answer.action === "reused" ? "Te sirve tu CV «" : "CV nuevo: «") + ((answer.cv || {}).title || "") + "»" : "Agregado a Tus CV: «" + ((answer.cv || {}).title || "") + "»";
-      notes.push({id: "job:" + request.id, icon: answer.error ? "⚠️" : request.kind === "rate" ? "✨" : "📄", text: text, at: answer.at || request.at, request: request,
-        title: request.kind === "rate" ? "Plaza calificada" : request.kind === "cv" ? "CV listo" : "CV agregado", go: function () { navigate("jobs"); }});
+      notes.push({id: "job:" + request.id, icon: answer.error ? "⚠️" : linkedin ? "💼" : request.kind === "rate" ? "✨" : "📄", text: text, at: answer.at || request.at, request: request,
+        title: linkedin ? liLabel(request) : request.kind === "rate" ? "Plaza calificada" : request.kind === "cv" ? "CV listo" : "CV agregado",
+        go: function () { if (linkedin) app.liTool = true; navigate("jobs"); }});
     });
     return notes.filter(function (note) { return !gone[note.id]; }).sort(function (a, b) {
       return (b.important ? 1 : 0) - (a.important ? 1 : 0) || (String(b.at) < String(a.at) ? -1 : 1);  // Important first.
@@ -1239,6 +1241,10 @@
   // Empleo (0.1.92): stars and «¿te conviene?» as on the PC, «¿Me conviene esta plaza?», «CV para esta plaza» and Tus CV.
   // What needs an AI is a request in celular.json (job_requests); the PC answers it and its answer comes in pc.json.
   var VERDICTS = {si: "Sí te conviene", tal_vez: "Tal vez", no: "No te conviene"};
+  var LI_ACTIONS = {li_post: "Escribir un post", li_save: "Guardar texto", li_publish: "Publicar", li_schedule: "Programar", li_cancel: "Cancelar programación"};
+  function liLabel(request) {
+    return (LI_ACTIONS[request.kind] || "LinkedIn") + " · «" + String(request.title || "").replace(/^Post de LinkedIn · /, "").slice(0, 40) + "»";
+  }
   function jobAnswers() { return (app.pc && app.pc.job_answers) || {}; }
   function jobAsked() { return (app.mine.job_requests || []).slice().sort(function (x, y) { return String(y.at) < String(x.at) ? -1 : 1; }); }
   function askPc(request, what) {
@@ -1287,14 +1293,16 @@
   function answerView(request) {
     var answer = jobAnswers()[request.id], box = el("div", null, "m-asked");
     var label = request.kind === "rate" ? "¿Me conviene? «" + (request.title || String(request.text || request.url || "").slice(0, 40)) + "»"
-      : request.kind === "cv" ? "CV para «" + (request.title || "la plaza") + "»" : "Agregar «" + (request.name || "CV") + "»";
+      : request.kind === "cv" ? "CV para «" + (request.title || "la plaza") + "»" : /^li_/.test(request.kind) ? liLabel(request) : "Agregar «" + (request.name || "CV") + "»";
     if (!answer) {
       box.appendChild(el("span", "⏳ " + label, "m-asked-title"));
       box.appendChild(el("span", online().online ? "Tu PC está prendida: listo en 1–2 min." : "Se hace cuando prendas tu PC.", "m-fine"));
       return box;
     }
     if (answer.error) { box.appendChild(el("span", "⚠️ " + label, "m-asked-title")); box.appendChild(el("span", answer.error, "m-fine")); return box; }
-    if (request.kind === "rate") {
+    if (/^li_/.test(request.kind)) {
+      box.appendChild(el("span", "💼 " + (answer.done || (request.kind === "li_post" ? "Post nuevo listo: «" + (answer.title || "") + "»" : label)), "m-asked-title"));
+    } else if (request.kind === "rate") {
       box.appendChild(el("span", answer.title || label, "m-asked-title"));
       box.appendChild(starLine(answer.rating));
       if (answer.rating && answer.rating.why) box.appendChild(el("span", answer.rating.why, "m-fine"));
@@ -1362,6 +1370,126 @@
     tool.appendChild(body);
     return tool;
   }
+  // LinkedIn (0.1.104): your posts from the PC — drafts, scheduled and published — and what you can ask your PC to do with them.
+  // Publishing and scheduling always ask «¿Seguro?» here first, and the PC checks that the text is still the one you saw.
+  var LI_STATUS = {draft: "Borrador", scheduled: "Programado", busy: "Publicándose", published: "Publicado"};
+  function liAsked(draft) {
+    return jobAsked().filter(function (request) { return /^li_/.test(request.kind) && request.draft === draft && !jobAnswers()[request.id]; })[0];
+  }
+  function liWhen(stamp) {
+    return new Date(stamp).toLocaleString("es-MX", {timeZone: root.DobbyRegion.zone(), weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
+  }
+  function liCopy(text) {
+    var done = function () { toast("Texto copiado: pégalo en LinkedIn."); };
+    if (root.navigator.clipboard && root.navigator.clipboard.writeText) root.navigator.clipboard.writeText(text).then(done).catch(function () { toast("No se pudo copiar."); });
+    else toast("Tu navegador no deja copiar desde aquí.");
+  }
+  function liPost(post, linkedin) {
+    var box = el("article", null, "m-li-post " + post.status), head = el("div", null, "m-li-head");
+    head.appendChild(el("strong", String(post.title || "Post").replace(/^Post de LinkedIn · /, "")));
+    head.appendChild(el("span", LI_STATUS[post.status] || post.status, "m-li-chip " + post.status));
+    box.appendChild(head);
+    var facts = [];
+    if (post.status === "scheduled" && post.scheduled_at) facts.push("🗓 " + liWhen(post.scheduled_at));
+    if (post.status === "published" && post.published_at) facts.push("Publicado " + ago(post.published_at, Date.now()));
+    if (post.photos) facts.push("📷 " + post.photos + (post.photos === 1 ? " foto" : " fotos"));
+    if (post.provider && post.status === "draft") facts.push("Lo escribió " + post.provider);
+    if (facts.length) box.appendChild(el("span", facts.join(" · "), "m-fine"));
+    post.warnings.forEach(function (warning) { box.appendChild(el("span", "⚠️ " + warning, "m-li-warn")); });
+    var asked = liAsked(post.id);
+    var editing = app.liEdit && app.liEdit.id === post.id;
+    if (editing) {
+      var area = el("textarea"); area.rows = 9; area.maxLength = 3000; area.value = app.liEdit.text;
+      area.addEventListener("input", function () { app.liEdit.text = area.value; count.textContent = area.value.length + " / 3000"; });
+      var count = el("span", area.value.length + " / 3000", "m-fine");
+      box.appendChild(area); box.appendChild(count);
+      var row = el("div", null, "m-li-actions");
+      row.appendChild(button("Guardar en tu PC", function () {
+        if (!app.liEdit.text.trim()) { toast("El post no puede quedar vacío."); return; }
+        askPc({kind: "li_save", draft: post.id, rev: post.rev, text: app.liEdit.text.trim(), title: post.title}, "Texto enviado");
+        app.liEdit = null; render();
+      }, "m-primary"));
+      row.appendChild(button("Cancelar", function () { app.liEdit = null; render(); }));
+      box.appendChild(row);
+      return box;
+    }
+    var text = el("p", post.text, "m-li-text" + (app.liOpen === post.id ? " open" : ""));
+    text.addEventListener("click", function () { app.liOpen = app.liOpen === post.id ? null : post.id; render(); });
+    box.appendChild(text);
+    if (asked) { box.appendChild(el("span", "⏳ Tu PC lo está haciendo" + (online().online ? " (1–2 min)." : " cuando la prendas."), "m-fine")); return box; }
+    var confirm = app.liConfirm && app.liConfirm.id === post.id ? app.liConfirm : null;
+    if (confirm) {
+      var sure = el("div", null, "m-li-confirm");
+      sure.appendChild(el("strong", confirm.action === "li_publish" ? "¿Publicar ahora en LinkedIn?" : "¿Programar para " + liWhen(confirm.when) + "?"));
+      sure.appendChild(el("span", "Sale tal cual el texto de arriba" + (post.photos ? " con " + post.photos + (post.photos === 1 ? " foto" : " fotos") : "") +
+        ", en la cuenta " + (linkedin.name || "conectada en tu PC") + ". Lo hace tu PC; si el texto cambió allá, no publica nada.", "m-fine"));
+      var yes = el("div", null, "m-li-actions");
+      yes.appendChild(button(confirm.action === "li_publish" ? "Sí, publicar" : "Sí, programar", function () {
+        var request = {kind: confirm.action, draft: post.id, rev: post.rev, confirmed: true, title: post.title};
+        if (confirm.action === "li_schedule") request.when = confirm.when;
+        askPc(request, confirm.action === "li_publish" ? "Publicación enviada" : "Programación enviada");
+        app.liConfirm = null; render();
+      }, "m-primary"));
+      yes.appendChild(button("Cancelar", function () { app.liConfirm = null; render(); }));
+      sure.appendChild(yes); box.appendChild(sure);
+      return box;
+    }
+    var actions = el("div", null, "m-li-actions");
+    actions.appendChild(button("📋 Copiar", function () { liCopy(post.text); }));
+    if (post.status === "draft") {
+      actions.appendChild(button("✏️ Editar", function () { app.liEdit = {id: post.id, text: post.text}; app.liConfirm = null; render(); }));
+      if (linkedin.connected) {
+        actions.appendChild(button("🚀 Publicar", function () { app.liConfirm = {id: post.id, action: "li_publish"}; render(); }, "m-primary"));
+        var when = el("input"); when.type = "datetime-local"; when.setAttribute("aria-label", "Fecha y hora para programar");
+        var plan = el("div", null, "m-li-plan"); plan.appendChild(when);
+        plan.appendChild(button("🗓 Programar", function () {
+          if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(when.value)) { toast("Elige el día y la hora."); return; }
+          app.liConfirm = {id: post.id, action: "li_schedule", when: when.value}; render();
+        }));
+        box.appendChild(actions); box.appendChild(plan);
+        return box;
+      }
+    }
+    if (post.status === "scheduled" && post.schedule)
+      actions.appendChild(button("Cancelar programación", function () { askPc({kind: "li_cancel", draft: post.id, schedule: post.schedule, title: post.title}, "Cancelación enviada"); }));
+    box.appendChild(actions);
+    return box;
+  }
+  function linkedinTool() {
+    var linkedin = (app.pc && app.pc.linkedin) || {posts: [], topics: []}, posts = linkedin.posts || [];
+    var tool = el("details", null, "m-tool m-li"), body = el("div", null, "m-form");
+    var drafts = posts.filter(function (post) { return post.status !== "published"; });
+    tool.appendChild(el("summary", "💼 LinkedIn · " + drafts.length + (drafts.length === 1 ? " por publicar" : " por publicar")));
+    tool.open = app.liTool === true;
+    tool.addEventListener("toggle", function () { app.liTool = tool.open; });
+    var account = el("div", null, "m-li-account");
+    account.appendChild(el("span", linkedin.connected ? "Conectado como " + (linkedin.name || "tu cuenta") : "LinkedIn no está conectado en tu PC: puedes ver, editar y copiar; para publicar, conéctalo en DOBBY en la PC.", "m-fine"));
+    var open = el("a", "Abrir LinkedIn ↗", "m-link"); open.href = linkedin.profile_url || "https://www.linkedin.com/feed/"; open.target = "_blank"; open.rel = "noopener";
+    account.appendChild(open); body.appendChild(account);
+    var write = el("details", null, "m-tool-add"), form = el("div", null, "m-form");
+    write.appendChild(el("summary", "✍️ Post nuevo sobre un proyecto"));
+    var topic = el("select"); topic.setAttribute("aria-label", "Proyecto del post");
+    (linkedin.topics || []).forEach(function (item) { var option = el("option", item.title); option.value = item.id; topic.appendChild(option); });
+    if (!(linkedin.topics || []).length) form.appendChild(el("span", "No quedan proyectos sin post en tu perfil.", "m-fine"));
+    else {
+      topic.value = linkedin.topics[0].id;
+      form.appendChild(topic);
+      form.appendChild(button("Escribir con IA en mi PC", function () {
+        var chosen = (linkedin.topics || []).filter(function (item) { return item.id === topic.value; })[0];
+        askPc({kind: "li_post", project: topic.value, title: chosen ? chosen.title : ""}, "Post pedido");
+      }, "m-primary"));
+    }
+    write.appendChild(form); body.appendChild(write);
+    var groups = [["Por publicar", drafts], ["Publicados", posts.filter(function (post) { return post.status === "published"; })]];
+    groups.forEach(function (group) {
+      if (!group[1].length) return;
+      body.appendChild(el("h4", group[0] + " · " + group[1].length, "m-li-group"));
+      group[1].forEach(function (post) { body.appendChild(liPost(post, linkedin)); });
+    });
+    if (!posts.length) body.appendChild(el("span", "Aún no hay posts. Pide uno arriba o hazlo en Empleo en tu PC.", "m-fine"));
+    tool.appendChild(body);
+    return tool;
+  }
   function jobCard(item, day) {
     var box = el("article", null, "m-job"), title = el("h3");
     if (item.url) { var link = el("a", item.title); link.href = item.url; link.target = "_blank"; link.rel = "noopener"; title.appendChild(link); }
@@ -1411,7 +1539,7 @@
     if (!app.jobsFilter) app.jobsFilter = all.filter(filters.featured[1]).length ? "featured" : "todo";
     var nodes = [];
     if (app.pc) {
-      var tools = el("div", null, "m-job-tools"); tools.appendChild(rateTool()); tools.appendChild(cvTool()); nodes.push(tools);
+      var tools = el("div", null, "m-job-tools"); tools.appendChild(rateTool()); tools.appendChild(cvTool()); tools.appendChild(linkedinTool()); nodes.push(tools);
       // 0.1.96: lo que tu PC ya contestó va a Notificaciones (🔔); aquí solo lo que espera.
       var waitingJobs = jobAsked().filter(function (request) { return !jobAnswers()[request.id]; }).slice(0, 4);
       if (waitingJobs.length) { var asked = el("div", null, "m-asked-list"); waitingJobs.forEach(function (request) { asked.appendChild(answerView(request)); }); nodes.push(asked); }

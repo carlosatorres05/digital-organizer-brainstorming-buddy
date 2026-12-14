@@ -96,7 +96,7 @@ node --test tests/test_frontend.cjs
 
 - The mascot artwork of the original project is not included: the app shows the assistant's state as text
   instead. You can add your own sprite sheets as `static/dobby-sprites.png` and `static/dobby-espera.png`.
-- Version 0.1.103. See `VERSION.json`.
+- Version 0.1.104. See `VERSION.json`.
 
 ## License and saying hi
 

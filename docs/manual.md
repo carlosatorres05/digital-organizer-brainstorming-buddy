@@ -98,23 +98,31 @@ Cada IA de DOBBY sabe para qué conviene cada una: **Gemini** para ver fotos, ca
 - **Fuera de DOBBY:** si hace falta algo que DOBBY todavía no tiene, como el modo agente de ChatGPT que usa tu navegador y tu computadora, la tarjeta dice **Para la app de ChatGPT**. Con **Copiar mensaje** y **Abrir ChatGPT ↗** lo pegas allá.
 - Una IA no se lo pasa a sí misma ni se lo devuelve a la que se lo pasó, y solo pasa una cosa por respuesta. Si la otra IA no está conectada, la tarjeta te lo da para copiarlo en su app.
 
+## Dos selectores: Normal / {{free_mode}} y Tu modo (desde 0.1.104)
+
+Abajo del chat hay dos selectores que se combinan:
+- **Modo de DOBBY:** Normal (solo conversa) o {{free_mode}} (trabaja en tu PC con tu permiso).
+- **Tu modo:** Sin modo, 📚 Estudio (Aprender / Harto) o cualquiera que inventes.
+
+Por ejemplo, **{{free_mode}} + 📚 Aprender** trabaja en tus archivos y te lo explica con pistas. Apagar {{free_mode}} deja tu modo como estaba. En el celular es más angosto y **Tu modo** pasa a una segunda línea.
+
 ## Grupos de modos: Estudio, Fitness/Salud… (desde 0.1.82)
 
-Tus modos se juntan por tema, como en Grok. **📚 Estudio** trae **Aprender** y **Harto**. Abajo del chat eliges el grupo en **Modo de DOBBY**, y al lado salen unos botoncitos para cambiar entre sus modos con un clic. DOBBY recuerda el último que usaste en cada grupo.
+Tus modos se juntan por tema, como en Grok. **📚 Estudio** trae **Aprender** y **Harto**. Abajo del chat eliges el grupo en **Tu modo** (antes en **Modo de DOBBY**), y al lado salen unos botoncitos para cambiar entre sus modos con un clic. DOBBY recuerda el último que usaste en cada grupo.
 - **Crear un grupo** (por ejemplo 💪 Fitness/Salud): Ajustes → 🎭 Modos → **Grupos** → escribe el icono y el nombre → **Crear grupo**. Luego crea sus modos abajo y en **Grupo** elige el nuevo.
 - **Borrar un grupo** no borra sus modos: se quedan, sin grupo.
 - Un modo sin grupo sale solo en el selector, como antes.
 
 ## Modos tuyos: Aprender, Harto y los que inventes (desde 0.1.75)
 
-Abajo del chat, en **Modo de DOBBY**, además de Normal y {{free_mode}} salen tus modos. Vienen dos listos para que los ajustes:
+Abajo del chat, en **Tu modo** (desde 0.1.104; antes en **Modo de DOBBY**), salen tus modos. Vienen dos listos para que los ajustes:
 - **📚 Aprender:** solo pistas y preguntas, un paso a la vez; nada de la solución completa.
 - **😤 Harto:** la respuesta completa y directa de una vez, sin pistas.
 
 Con un modo elegido, sus reglas van en cada mensaje y mandan sobre la forma de trabajar de siempre. Puedes cambiarlo a mitad de un chat: el siguiente mensaje ya va con el modo nuevo. Cada respuesta dice con qué modo se hizo (por ejemplo «· 📚 Aprender»).
 - **Crear o cambiar modos:** Ajustes → **🎭 Modos** (o «＋ Tus modos…» en el mismo selector). Un modo es un icono, un nombre y sus reglas en tus palabras.
-- **Que un proyecto empiece en un modo:** en la página del proyecto, **Al entrar empieza en**. Los proyectos de dentro lo siguen, salvo que les pongas otro. Al ir a otro proyecto sin modo, vuelve a Normal.
-- Los modos conversan como Normal: no tocan archivos de la PC y no van junto con {{free_mode}}.
+- **Que un proyecto empiece en un modo:** en la página del proyecto, **Al entrar empieza en**. Los proyectos de dentro lo siguen, salvo que les pongas otro. Al ir a otro proyecto sin modo, vuelve a «Sin modo».
+- Desde 0.1.104 un modo también va junto con {{free_mode}}: sus reglas cambian cómo te habla, y {{free_mode}} sigue pidiendo permiso antes de cada acción.
 
 ## Ajustes en pestañas (desde 0.1.74)
 

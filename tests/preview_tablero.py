@@ -73,6 +73,23 @@ def seed(server):
                    "missing_information": ["Horario de clases", "Fecha de titulación"]}
         (Path(store.path).parent / "empleo").mkdir(exist_ok=True)
         (Path(store.path).parent / "empleo" / "perfil.json").write_text(json.dumps(profile, ensure_ascii=False), encoding="utf-8")
+        # 0.1.104: a CV made by DOBBY, to see «Elegir viñetas» (no printer here: it stays as HTML).
+        from workbench import job_cvs
+        cv = job_cvs.read_cv({"enfoque": "Automatización", "titular": "Mechatronics student", "resumen": "Estudiante de Mecatrónica con prácticas.",
+                              "formacion": [{"titulo": "Ingeniería Mecatrónica (en curso)", "lugar": "Universidad de Ejemplo", "fechas": "2022–2027"}],
+                              "experiencia": [{"titulo": "Brazo robótico de 4 ejes", "lugar": "Hackathon", "fechas": "2025", "usar": True,
+                                               "puntos": [{"texto": "Diseñé las piezas en Fusion 360 y las imprimí en 3D.", "usar": True},
+                                                          {"texto": "Programé el control de los servos con Arduino.", "usar": True},
+                                                          {"texto": "Presenté el prototipo ante 5 jueces.", "usar": False}]},
+                                              {"titulo": "Línea de clasificación con visión", "lugar": "Proyecto de la carrera", "fechas": "2024", "usar": True,
+                                               "puntos": [{"texto": "Entrené un clasificador de piezas con OpenCV.", "usar": True}]},
+                                              {"titulo": "Prácticas en automatización", "lugar": "Empresa de ejemplo", "usar": False,
+                                               "puntos": [{"texto": "Documenté programas de PLC en TIA Portal.", "usar": False}]}],
+                              "por_que": "Prioricé los proyectos con PLC y visión."})
+        with store.connection() as db:
+            db.execute("""INSERT INTO job_cvs(id,title,focus,language,source,pdf,html,pages,text,content,provider,created_at)
+                          VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""", ("cv-ejemplo", "Controls Engineer · Ejemplo", cv["focus"], "es", "dobby", 0, 1, None,
+                                                                job_cvs.cv_text(cv), json.dumps(cv, ensure_ascii=False), "Gemini", now.isoformat()))
 
 
 if __name__ == "__main__":

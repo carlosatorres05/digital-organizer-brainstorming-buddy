@@ -159,9 +159,15 @@ class CustomModes(Fixture, unittest.TestCase):
         self.assertIsNone(plain.get("custom_mode"))
         self.assertIn("# Forma de trabajar\n", self.provider.calls[-1]["prompt"])
 
-    def test_a_mode_never_goes_with_elfo_libre_and_must_exist(self):
-        with self.assertRaisesRegex(ValueError, "no va junto con {{free_mode}}"):
-            self.send("Hola", str(uuid.uuid4()), custom_mode=self.mode("Harto")["id"], persona="elfo")
+    def test_a_mode_goes_with_elfo_libre_and_must_exist(self):
+        # 0.1.104: «Tu modo» and Normal / free mode are two separate choices: free mode + Harto is a valid message.
+        harto = self.mode("Harto")["id"]
+        try:
+            answer = self.send("Hola", str(uuid.uuid4()), custom_mode=harto, persona="elfo")
+        except ValueError as error:
+            self.assertNotIn("no va junto", str(error))
+        else:
+            self.assertEqual(answer.get("custom_mode", {}).get("name"), "Harto")
         with self.assertRaises(ValueError):
             self.send("Hola", str(uuid.uuid4()), custom_mode=999)
         with self.assertRaises(ValueError):

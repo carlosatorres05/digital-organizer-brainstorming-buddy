@@ -585,6 +585,10 @@ class Handler(BaseHTTPRequestHandler):
                 result = self.ai_task(path, data, lambda: self.jobs_service().cvs.for_vacancy(data))
             elif path == "/api/jobs/cvs/add":
                 result = self.jobs_service().cvs.add(data)
+            elif path == "/api/jobs/cvs/bullets":  # 0.1.104: «Elegir viñetas» (no AI: just reading and printing again).
+                result = self.jobs_service().cvs.bullets(text("id"))
+            elif path == "/api/jobs/cvs/choose":
+                result = self.jobs_service().cvs.choose(data)
             elif path == "/api/jobs/cvs/update":
                 result = self.jobs_service().cvs.update(data)
             elif path in {"/api/jobs/cvs/remove", "/api/jobs/cvs/restore"}:

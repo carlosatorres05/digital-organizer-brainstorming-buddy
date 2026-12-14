@@ -15,6 +15,7 @@ from workbench.chat import ChatError, ChatService
 from workbench.core import Store
 from workbench.job_game import JobGame, compute, monday, present, rules_for, week_of, london_start
 from workbench.jobs import JobSearch, london
+from workbench import mobile
 from workbench.mobile import MobileError, MobileSync, task_id
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -882,6 +883,80 @@ class JobsFromThePhone(DriveFixture):
         self.phone(job_requests=[{"id": "r1", "kind": "cv", "vacancy": "no-existe", "at": "2026-11-30T09:00:00Z"}])
         self.mobile.sync(force=True)
         self.assertIn("No encontré esa vacante", self.mobile.answer_jobs()["error"])
+
+
+class LinkedInFromThePhone(DriveFixture):
+    """0.1.104: LinkedIn on the phone. pc.json carries the posts; the PC publishes, schedules, saves and writes, never on its own."""
+    def post(self, identifier="d1", text="Terminé mi brazo robótico con Arduino.", published=None):
+        with self.store.connection() as db:
+            db.execute("INSERT INTO job_drafts(id,kind,title,content,provider,created_at,published_at) VALUES(?,?,?,?,?,?,?)",
+                       (identifier, "linkedin_post", "Post de LinkedIn · Brazo", text, "Gemini", "2026-11-22T10:00:00+00:00", published))
+        return identifier
+
+    def connect(self):
+        with self.store.connection() as db:
+            for key, value in (("linkedin_token", "token-de-prueba"), ("linkedin_person", "urn:li:person:x"), ("linkedin_name", "Ana Prueba"),
+                               ("linkedin_expires", (self.moment + timedelta(days=50)).isoformat())):
+                self.jobs._set(db, key, value)
+
+    def ask(self, *requests):
+        self.phone(job_requests=[{"at": (self.moment - timedelta(minutes=3)).isoformat(), **item} for item in requests])
+        self.mobile.sync(force=True)
+        for _ in requests:
+            self.mobile.answer_jobs()
+        answers = self.mobile._get("job_answers", {})
+        return [answers[item["id"]] for item in requests]
+
+    def test_pc_json_carries_the_account_the_posts_and_the_topics(self):
+        self.mobile.activate()
+        self.connect(); self.post(); self.post("d0", "Un post viejo.", "2026-11-01T10:00:00+00:00")
+        self.mobile.sync(force=True)
+        linkedin = self.pc()["linkedin"]
+        self.assertEqual((linkedin["connected"], linkedin["name"]), (True, "Ana Prueba"))
+        self.assertEqual([(post["id"], post["status"]) for post in linkedin["posts"]], [("d1", "draft"), ("d0", "published")])
+        self.assertEqual(linkedin["posts"][0]["rev"], mobile.text_rev("Terminé mi brazo robótico con Arduino."))
+        self.assertNotIn("token-de-prueba", json.dumps(self.pc()))  # The LinkedIn permission never leaves the PC.
+        self.assertIsInstance(linkedin["topics"], list)
+
+    def test_publish_needs_confirmation_the_same_text_and_a_fresh_request(self):
+        self.mobile.activate()
+        self.connect(); self.post()
+        sent = []
+        self.jobs.linkedin_publish = lambda draft, text, confirmed, photos: sent.append((draft, text, confirmed, photos)) or {"published": True}
+        rev = mobile.text_rev("Terminé mi brazo robótico con Arduino.")
+        answers = self.ask({"id": "l1", "kind": "li_publish", "draft": "d1", "rev": rev},  # No confirmation.
+                           {"id": "l2", "kind": "li_publish", "draft": "d1", "rev": "otro", "confirmed": True},  # Text changed on the PC.
+                           {"id": "l3", "kind": "li_publish", "draft": "d1", "rev": rev, "confirmed": True, "at": "2026-11-01T10:00:00+00:00"},  # Old.
+                           {"id": "l4", "kind": "li_publish", "draft": "d1", "rev": rev, "confirmed": True})
+        self.assertIn("confirmación", answers[0]["error"]); self.assertIn("cambió en tu PC", answers[1]["error"])
+        self.assertIn("más de 2 días", answers[2]["error"]); self.assertEqual(answers[3]["done"], "Publicado en LinkedIn.")
+        self.assertEqual(sent, [("d1", "Terminé mi brazo robótico con Arduino.", True, [])])
+
+    def test_save_a_text_schedule_it_and_cancel_it(self):
+        self.mobile.activate()
+        self.connect(); self.post()
+        rev = mobile.text_rev("Terminé mi brazo robótico con Arduino.")
+        saved, = self.ask({"id": "l1", "kind": "li_save", "draft": "d1", "rev": rev, "text": "Terminé mi brazo robótico de 4 ejes."})
+        self.assertEqual(saved["done"], "Texto guardado.")
+        self.mobile.sync(force=True)
+        post = self.pc()["linkedin"]["posts"][0]
+        self.assertEqual(post["text"], "Terminé mi brazo robótico de 4 ejes.")
+        planned, = self.ask({"id": "l2", "kind": "li_schedule", "draft": "d1", "rev": post["rev"], "confirmed": True, "when": "2026-11-25T09:30"})
+        self.assertEqual(planned["done"], "Programado.")
+        self.mobile.sync(force=True)
+        post = self.pc()["linkedin"]["posts"][0]
+        self.assertEqual(post["status"], "scheduled"); self.assertTrue(post["scheduled_at"].startswith("2026-11-25T09:30"))
+        cancelled, = self.ask({"id": "l3", "kind": "li_cancel", "draft": "d1", "schedule": post["schedule"]})
+        self.assertEqual(cancelled["done"], "Programación cancelada.")
+        self.mobile.sync(force=True)
+        self.assertEqual(self.pc()["linkedin"]["posts"][0]["status"], "draft")
+
+    def test_a_new_post_is_written_by_the_pc(self):
+        self.mobile.activate()
+        made = []
+        self.jobs.draft = lambda kind, vacancy, project: made.append((kind, vacancy, project)) or {"id": "d9", "title": "Post de LinkedIn · Brazo", "provider": "Gemini"}
+        answer, = self.ask({"id": "l1", "kind": "li_post", "project": "brazo"})
+        self.assertEqual((answer["draft"], made), ("d9", [("linkedin_post", None, "brazo")]))
 
 
 class ElfoFromThePhone(DriveFixture):

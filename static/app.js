@@ -1740,7 +1740,9 @@ function elfMode() { return $("persona")?.value === "elfo"; }
 // with your rules; each project can start in one (its page, «Al entrar empieza en»), and its projects inside follow it.
 var lastPersona = "normal";
 function customModes() { return state?.custom_modes || []; }
-function customModeId() { const match = /^mode:([0-9]+)$/.exec($("persona")?.value || ""); return match ? Number(match[1]) : null; }
+// 0.1.104: your modes (📚 Estudio, Aprender, Harto…) go in their own selector, beside Normal / free mode, so they can go
+// together: free mode + Aprender works on your files and explains with hints.
+function customModeId() { const match = /^mode:([0-9]+)$/.exec($("study-mode")?.value || ""); return match ? Number(match[1]) : null; }
 // 0.1.82: groups of modes, like Grok. «📚 Estudio» holds Aprender and Harto: the bar shows the group, and its modes as
 // small buttons beside it («dots») to switch with one click. The message still carries the mode, never the group.
 function modeGroups() { return state?.mode_groups || []; }
@@ -1753,10 +1755,16 @@ function modeLabel(value) {
   const mode = customModes().find(item => "mode:" + item.id === value), group = mode ? groupOf(mode.id) : null;
   return mode ? (mode.icon ? mode.icon + " " : "") + (group ? group.name + " · " : "") + mode.name : "Normal";
 }
+var lastStudy = "";
 function renderPersonaOptions(wanted = null) {
-  const select = $("persona"); if (!select) return;
-  const was = wanted || select.value || lastPersona, option = (value, label) => { const item = el("option", label); item.value = value; return item; };
-  const alive = new Set(customModes().map(mode => mode.id)), asked = Number(/^mode:([0-9]+)$/.exec(was)?.[1]) || null, items = [option("normal", "Normal")];
+  // «Modo de DOBBY» is Normal or free mode; «Tu modo» is none or one of yours (a group shows as one line with dots).
+  const select = $("persona"), study = $("study-mode"); if (!select || !study) return;
+  const option = (value, label) => { const item = el("option", label); item.value = value; return item; };
+  const askedMode = /^mode:[0-9]+$/.test(wanted || "") ? wanted : wanted === "" ? "" : study.value || lastStudy;
+  const persona = wanted === "elfo" || wanted === "normal" ? wanted : select.value || lastPersona || "normal";
+  select.replaceChildren(option("normal", "Normal"), option("elfo", "{{free_mode}}"));
+  select.value = persona === "elfo" ? "elfo" : "normal"; lastPersona = select.value;
+  const alive = new Set(customModes().map(mode => mode.id)), asked = Number(/^mode:([0-9]+)$/.exec(askedMode || "")?.[1]) || null, items = [option("", "Sin modo")];
   for (const group of modeGroups()) {
     const members = (group.modes || []).filter(id => alive.has(id));
     if (!members.length) continue;
@@ -1766,10 +1774,11 @@ function renderPersonaOptions(wanted = null) {
     items.push(item);
   }
   for (const mode of customModes()) if (!groupOf(mode.id)) items.push(option("mode:" + mode.id, modeLabel("mode:" + mode.id)));
-  items.push(option("elfo", "{{free_mode}}"), option("__modes__", "＋ Tus modos…"));
-  select.replaceChildren(...items);
-  select.value = items.some(item => item.value === was) && was !== "__modes__" ? was : "normal";
-  lastPersona = select.value;
+  items.push(option("__modes__", "＋ Tus modos…"));
+  study.replaceChildren(...items);
+  study.value = items.some(item => item.value === askedMode) && askedMode !== "__modes__" ? askedMode : "";
+  lastStudy = study.value;
+  study.classList.toggle("active", Boolean(study.value));
   if (customModeId() && groupOf(customModeId())) rememberGroupChoice(groupOf(customModeId()).id, customModeId());
   renderModeDots();
 }
@@ -1791,10 +1800,10 @@ function renderModeDots() {
   })));
 }
 function applyStartMode() {
-  // Entering a project: the mode it starts with (its own or the one of the project above), else Normal. free mode stays off.
-  const select = $("persona"); if (!select || select.value === "elfo") return;
+  // Entering a project: the mode it starts with (its own or the one of the project above), else none. Normal / free mode stay as they are.
+  if (!$("study-mode")) return;
   const start = (state?.projects || []).find(item => item.id === projectId)?.start_mode || "";
-  renderPersonaOptions(start && customModes().some(mode => "mode:" + mode.id === start) ? start : "normal");
+  renderPersonaOptions(start && customModes().some(mode => "mode:" + mode.id === start) ? start : "");
 }
 function validElfGrant() {return elfGrant?.project===projectId && elfGrant?.conversation===conversationId;}
 function resetElfMode() {
@@ -2828,7 +2837,7 @@ async function loadConversation(id = null, followBottom = true) {
 }
 function setBusy(value) {
   busy = value;
-  for (const id of ["project","new-project","new-chat","panel-new-chat","mode","provider","refresh-chat","message-cleanup","memory-mode","persona"]) if ($(id)) $(id).disabled = value;
+  for (const id of ["project","new-project","new-chat","panel-new-chat","mode","provider","refresh-chat","message-cleanup","memory-mode","persona","study-mode"]) if ($(id)) $(id).disabled = value;
   $("send-label").textContent = value ? "Respondiendo…" : "Enviar";
   $("prepare").disabled = value || !$("task").value.trim();
   for (const check of $("note-choices").querySelectorAll("input")) check.disabled=value || $("memory-mode").value==="off";
@@ -4823,10 +4832,107 @@ function cvRow(cv, removed = false) {
     edit.onclick = () => { cvEditing.add(cv.id); renderCvList(); };
     const remove = el("button", "Quitar", "link-button"); remove.type = "button"; remove.title = "Sale de la lista; su archivo se queda en data/empleo/cvs.";
     remove.onclick = guard(async () => { await api("/api/jobs/cvs/remove", {id:cv.id}); await refreshJobs(); });
-    actions.append(cvLinks(cv), edit, remove);
+    actions.append(cvLinks(cv));
+    if (cv.editable) actions.append(cvPickButton(cv));
+    actions.append(edit, remove);
   }
   row.append(actions);
+  if (cvPicking.has(cv.id)) row.append(cvPickPanel(cv));
   return row;
+}
+
+// Elegir viñetas (0.1.104), like a friend's project: the AI proposes more bullets and projects than fit; you switch them on and
+// off, see which ones the AI chose (✨ IA), and DOBBY prints the PDF again without asking any AI.
+const cvPicking = new Map();
+const CV_WORDS = 560;  // About one A4 page with DOBBY's layout.
+function cvWordsOn(parts) {
+  const count = text => String(text || "").split(/\s+/).filter(Boolean).length;
+  return ["education", "experience"].reduce((sum, key) => sum + (parts[key] || []).filter(row => row.on)
+    .reduce((total, row) => total + count([row.title, row.place, row.dates].join(" ")) + row.points.filter(point => point.on).reduce((n, point) => n + count(point.text), 0), 0), 0);
+}
+function cvPickButton(cv) {
+  const open = cvPicking.has(cv.id), button = el("button", open ? "Cerrar viñetas" : "✏️ Elegir viñetas", "link-button"); button.type = "button";
+  button.title = "Prende o apaga viñetas y proyectos; DOBBY rehace el PDF sin usar IA.";
+  button.setAttribute("aria-expanded", String(open));
+  button.onclick = guard(async () => {
+    if (cvPicking.has(cv.id)) { cvPicking.delete(cv.id); renderCvList(); return; }
+    await loadCvPicker(cv);
+  });
+  return button;
+}
+async function loadCvPicker(cv) {
+  const parts = await api("/api/jobs/cvs/bullets", {id:cv.id});
+  cvPicking.set(cv.id, {parts:{education:parts.education, experience:parts.experience}, other:0, saved:"", note:""});
+  const pick = cvPicking.get(cv.id);
+  pick.other = parts.words - cvWordsOn(pick.parts); pick.saved = JSON.stringify(pick.parts);
+  renderCvList();
+}
+async function openCvPicker(cv) {
+  // From «CV para esta plaza»: open Tus CV with that CV's bullets ready.
+  if (!cvPicking.has(cv.id)) await loadCvPicker(cv);
+  const box = $("jobs-cvs"); if (box) box.open = true;
+  const row = [...($("jobs-cvs-list")?.querySelectorAll(".cv-row") || [])].find(item => item.dataset.id === cv.id);
+  row?.scrollIntoView?.({behavior:"smooth", block:"start"});
+}
+function cvPickPanel(cv) {
+  const pick = cvPicking.get(cv.id), parts = pick.parts, panel = el("div", undefined, "cv-pick");
+  const head = el("div", undefined, "cv-pick-head");
+  head.append(el("strong", "Elige qué va en este CV"), el("span", "✨ IA = lo que eligió la IA", "cv-pick-ai"));
+  panel.append(head);
+  const section = (key, title) => {
+    if (!(parts[key] || []).length) return;
+    panel.append(el("h4", title));
+    parts[key].forEach((row, index) => {
+      const card = el("div", "", "cv-pick-entry" + (row.on ? "" : " off"));
+      const line = el("label", undefined, "cv-pick-title"), box = el("input"); box.type = "checkbox"; box.checked = row.on;
+      box.setAttribute("aria-label", "Incluir «" + row.title + "»");
+      box.onchange = () => { row.on = box.checked; renderCvList(); };
+      line.append(box, el("b", row.title));
+      if (row.place || row.dates) line.append(el("span", [row.place, row.dates].filter(Boolean).join(" · "), "fine"));
+      if (row.ai) line.append(el("span", "✨ IA", "cv-ai-badge"));
+      card.append(line);
+      if (row.points.length) {
+        const chips = el("div", undefined, "cv-pick-points");
+        row.points.forEach((point, number) => {
+          const chip = el("button", undefined, "cv-point" + (point.on ? " on" : "")); chip.type = "button"; chip.disabled = !row.on;
+          chip.setAttribute("aria-pressed", String(point.on));
+          chip.append(el("span", point.on ? "✓" : "＋", "cv-point-mark"), el("span", point.text));
+          if (point.ai) chip.append(el("span", "✨ IA", "cv-ai-badge"));
+          chip.onclick = () => { point.on = !point.on; renderCvList(); };
+          chips.append(chip);
+        });
+        card.append(chips);
+        const on = row.points.filter(point => point.on).length;
+        if (row.on && on > 4) card.append(el("p", on + " viñetas: con más de 4 el CV se alarga. Lo normal son 2–4.", "cv-pick-warn"));
+        if (row.on && !on && !index && key === "experience") card.append(el("p", "Sin viñetas, este proyecto solo muestra su título.", "fine"));
+      }
+      panel.append(card);
+    });
+  };
+  section("education", "Formación");
+  section("experience", "Proyectos y experiencia");
+  const words = pick.other + cvWordsOn(parts), changed = JSON.stringify(parts) !== pick.saved;
+  const foot = el("div", undefined, "cv-pick-foot");
+  foot.append(el("span", "≈ " + words + " palabras" + (words > CV_WORDS ? " · puede pasar de una página" : " · cabe en una página"), "cv-pick-words" + (words > CV_WORDS ? " warn" : "")));
+  const ai = el("button", "Volver a lo de la IA", "link-button"); ai.type = "button";
+  ai.onclick = () => { ["education", "experience"].forEach(key => (parts[key] || []).forEach(row => { row.on = row.ai; row.points.forEach(point => { point.on = point.ai; }); })); renderCvList(); };
+  const save = el("button", pick.saving ? "Rehaciendo el PDF…" : "Guardar y rehacer PDF", "primary"); save.type = "button"; save.disabled = pick.saving || !changed;
+  save.onclick = guard(async () => {
+    pick.saving = true; pick.note = ""; renderCvList();
+    const choice = key => (parts[key] || []).map(row => ({on:row.on, points:row.points.map(point => point.on)}));
+    try {
+      const result = await api("/api/jobs/cvs/choose", {id:cv.id, education:choice("education"), experience:choice("experience")});
+      pick.parts = {education:result.education, experience:result.experience}; pick.other = result.words - cvWordsOn(pick.parts); pick.saved = JSON.stringify(pick.parts);
+      pick.note = !result.printed ? "Guardado. No encontré Chrome ni Edge para el PDF: usa «Ver para imprimir»."
+        : result.pages > 1 ? "Guardado, pero ocupa " + result.pages + " páginas: apaga algunas viñetas." : "Listo: el PDF se rehízo en 1 página.";
+      await refreshJobs();
+    } catch (error) { pick.note = failureLine(error); }
+    finally { pick.saving = false; renderCvList(); }
+  });
+  foot.append(ai, save);
+  panel.append(foot);
+  if (pick.note) panel.append(el("p", pick.note, "fine cv-pick-note"));
+  return panel;
 }
 function renderCvList() {
   const state = jobs?.cvs || {items:[], removed:[], focus_hints:[]}, items = state.items || [], removed = state.removed || [];
@@ -4898,6 +5004,12 @@ function jobCvBox(item) {
   if (result.action === "made" && !result.printed) box.append(el("p", "No encontré Chrome ni Edge para hacer el PDF: ábrelo con «Ver para imprimir» y usa Imprimir → Guardar como PDF.", "fine"));
   if (result.action === "made" && result.pages > 1) box.append(el("p", "Ocupa " + result.pages + " páginas. Si lo quieres en una, pide uno nuevo.", "fine"));
   const actions = el("div", undefined, "jobs-actions"); actions.append(cvLinks(cv));
+  if (result.action === "made" && cv.editable) {
+    const pick = el("button", "✏️ Elegir viñetas", "link-button"); pick.type = "button";
+    pick.title = "Abre el CV en Tus CV para prender o apagar viñetas.";
+    pick.onclick = guard(async () => { await openCvPicker(cv); });
+    actions.append(pick);
+  }
   if (result.action === "reused") actions.append(again("Hacer uno nuevo de todos modos"));
   box.append(actions);
   const who = [result.provider, result.model].filter(Boolean).join(" · ");
@@ -7367,13 +7479,16 @@ document.addEventListener("pointerdown", event => {
 globalThis.addEventListener?.("resize", () => { finishPanelResize(); applyPanelLayout(); resizeTask(); });
 $("go-memory").onclick = () => tab("memory");
 $("project").onchange = guard(chooseProject);
-for (const id of ["task","details","mode","provider","model","effort","message-cleanup","persona"]) if ($(id)) $(id).addEventListener("input", invalidate);
-if ($("persona")) $("persona").addEventListener("change", () => {
+for (const id of ["task","details","mode","provider","model","effort","message-cleanup","persona","study-mode"]) if ($(id)) $(id).addEventListener("input", invalidate);
+if ($("study-mode")) $("study-mode").addEventListener("change", () => {
   // «＋ Tus modos…» opens Ajustes → Modos and leaves the mode as it was.
-  if ($("persona").value === "__modes__") { $("persona").value = lastPersona; openSettings("modes"); return; }
-  lastPersona = $("persona").value;
+  if ($("study-mode").value === "__modes__") { $("study-mode").value = lastStudy; openSettings("modes"); return; }
+  lastStudy = $("study-mode").value; $("study-mode").classList.toggle("active", Boolean(lastStudy));
   if (customModeId() && groupOf(customModeId())) rememberGroupChoice(groupOf(customModeId()).id, customModeId());
-  renderModeDots();
+  renderModeDots(); invalidate(); updateSendState();
+});
+if ($("persona")) $("persona").addEventListener("change", () => {
+  lastPersona = $("persona").value;
   const retry=elfMode() && pendingChat?.elf ? pendingChat : null;if(elfMode())requestElfActivation();else resetElfMode();invalidate();if(retry)pendingChat=retry;updateSendState();refreshSelfCard();
 });
 $("elf-activation-confirm").onclick=guard(confirmElfActivation);

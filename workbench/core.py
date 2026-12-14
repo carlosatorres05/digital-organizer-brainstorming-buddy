@@ -471,7 +471,7 @@ class Store:
         place = "\n".join([" › ".join(item["name"] for item in chain), *(f"Dentro de «{item['name']}»: {item['goal']}" for item in chain[:-1])])
         # 0.1.75: a custom mode (workbench/modes.py) replaces the usual way of working with the owner's own rules.
         if custom_mode:
-            way = (f"# Forma de trabajar: modo «{custom_mode['name']}»\nCarlos eligió este modo para este mensaje y escribió sus reglas. "
+            way = (f"# Forma de trabajar: modo «{custom_mode['name']}»\n{{{{owner}}}} eligió este modo para este mensaje y escribió sus reglas. "
                    "Respétalas por encima de cualquier otra forma de trabajar; si antes en el chat había otro modo, ya no aplica.\n"
                    + custom_mode["rules"].strip())
         else:

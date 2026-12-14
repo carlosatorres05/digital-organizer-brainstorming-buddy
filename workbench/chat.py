@@ -774,10 +774,8 @@ class ChatService:
         if "memory_mode" in data:
             result["memory_mode"] = data["memory_mode"]
         # 0.1.75: a custom mode (workbench/modes.py), with the owner's rules. Only recorded when chosen, so every
-        # earlier request keeps its identity. It talks like Normal: never together with free mode.
+        # earlier request keeps its identity. 0.1.104: it goes with Normal or with free mode (they are two separate choices).
         if data.get("custom_mode") is not None:
-            if self_knowledge.persona(data.get("persona")) != "normal":
-                raise ValueError("Un modo tuyo conversa como Normal: no va junto con {{free_mode}}.")
             self.store.modes.get(data["custom_mode"])
             result["custom_mode"] = data["custom_mode"]
         # Only «free mode» is recorded, so every ordinary request keeps its earlier identity.
