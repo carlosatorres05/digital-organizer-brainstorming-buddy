@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="workbench-token" content="__CSRF__">
+<title>Dobby</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/themes.css"><link rel="stylesheet" href="/esquina.css"><script src="/theme.js"></script>
+<script src="/dobby-mascota.js" defer></script><script src="/esquina.js" defer></script>
+</head>
+<body class="corner">
+<svg class="svg-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-write" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-speak" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-mini" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+</svg>
+<main id="corner" class="corner-stack">
+  <section id="corner-threads" class="corner-card corner-threads" aria-label="Actividad de DOBBY" hidden></section>
+  <section id="corner-ask" class="corner-card corner-ask" role="alertdialog" aria-labelledby="corner-ask-title" hidden>
+    <p id="corner-ask-title" class="ask-title"></p>
+    <p id="corner-ask-note" class="hint" hidden></p>
+    <pre id="corner-ask-detail" class="corner-detail" hidden></pre>
+    <p id="corner-ask-warning" class="hint ask-warning" hidden></p>
+    <div id="corner-ask-actions" class="row-actions ask-actions"></div>
+  </section>
+  <section id="corner-bubble" class="corner-card corner-bubble" role="status" aria-live="polite" hidden>
+    <button id="corner-bubble-open" class="bubble-main" type="button"><span id="corner-bubble-dot" class="dot"></span><span id="corner-bubble-text"></span></button>
+    <div class="bubble-actions"><button id="corner-bubble-stop" class="link" type="button" hidden>Detener</button><button id="corner-bubble-dismiss" class="link" type="button" hidden aria-label="Ya lo vi">×</button></div>
+  </section>
+  <section id="corner-confirm" class="corner-card corner-confirm" hidden>
+    <p id="corner-confirm-text"></p>
+    <div class="row-actions"><button id="corner-confirm-yes" type="button" class="primary">Enviar igual</button><button id="corner-confirm-no" type="button">No enviar</button></div>
+  </section>
+  <section id="corner-answer" class="corner-card corner-answer" hidden>
+    <p id="corner-answer-who" class="answer-who"></p>
+    <div id="corner-answer-text" class="answer-text"></div>
+    <div class="row-actions"><button id="corner-open" type="button">Abrir en DOBBY</button><button id="corner-say" type="button">Leer</button><button id="corner-answer-close" type="button" class="link" aria-label="Cerrar">×</button></div>
+  </section>
+  <form id="corner-form" class="corner-card corner-form" hidden>
+    <label for="corner-input" class="sr-only">Mensaje para Dobby</label>
+    <textarea id="corner-input" rows="2" maxlength="20000" placeholder="Pídele algo a Dobby…"></textarea>
+    <p id="corner-hint" class="hint" hidden></p>
+    <div class="row-actions"><button id="corner-voice-windows" type="button" class="link" hidden>Usar Windows + H</button><button id="corner-new" type="button" class="link" title="Empezar otro chat rápido">Nuevo chat</button><button id="corner-send" type="submit" class="primary">Enviar</button></div>
+  </form>
+  <div id="corner-pet" class="corner-pet corner-drag" title="Arrástrame para moverme. Doble clic: abrir DOBBY. Clic derecho: más opciones.">
+    <dobby-mascota id="mascot" state="idle" class="corner-drag"></dobby-mascota>
+    <span id="mascot-text" class="mascot-text corner-drag">Dobby · Apareciendo…</span>
+  </div>
+  <nav id="corner-controls" class="corner-controls" aria-label="Dobby">
+    <button id="corner-write" type="button" title="Escribir a Dobby (Ctrl+Alt+D)" aria-label="Escribir a Dobby"><svg class="icon" aria-hidden="true"><use href="#i-write"/></svg></button>
+    <button id="corner-voice" type="button" aria-pressed="false" title="Dictar con la voz (otra vez: dejar de escuchar)" aria-label="Dictar con la voz"><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg></button>
+    <button id="corner-read" type="button" aria-pressed="false" title="Leer en voz alta las respuestas" aria-label="Leer en voz alta las respuestas"><svg class="icon" aria-hidden="true"><use href="#i-speak"/></svg></button>
+    <button id="corner-bell" type="button" aria-expanded="false" title="Actividad de DOBBY" aria-label="Actividad de DOBBY"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg><span id="corner-count" class="count" hidden></span></button>
+    <button id="corner-mini" type="button" aria-pressed="false" title="Mini: solo los controles" aria-label="Mini"><svg class="icon" aria-hidden="true"><use href="#i-mini"/></svg></button>
+  </nav>
+  <div id="corner-menu" class="corner-card corner-menu" role="menu" hidden>
+    <button type="button" role="menuitem" data-act="open">Abrir DOBBY</button>
+    <button type="button" role="menuitem" data-act="mini">Mini</button>
+    <button type="button" role="menuitem" data-act="hide">Ocultar un rato (Ctrl+Alt+D lo trae)</button>
+    <button type="button" role="menuitem" data-act="chat">Volver al chat de DOBBY</button>
+    <button type="button" role="menuitem" data-act="quit">Cerrar DOBBY</button>
+  </div>
+</main>
+</body>
+</html>

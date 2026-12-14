@@ -1,0 +1,83 @@
+/* Dobby en la esquina (0.1.53). Solo usa colores que ya existen en themes.css, así cambia con el tema. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.4 Inter,"Segoe UI",system-ui,sans-serif}
+/* 0.1.56: in its little window the page has no background at all and the window lets the desktop show through
+   (workbench/corner.py, see_through): only Dobby, his cards and his bar are seen. */
+body.shaped,html:has(body.shaped){background:transparent}
+body.shaped .corner-card,body.shaped .corner-controls{box-shadow:0 2px 8px var(--sh-00000066,#00000066)}
+body.waiting .corner-pet{visibility:hidden}
+body.leaving .corner-card,body.leaving .corner-controls{display:none!important}
+dobby-mascota.gone{visibility:hidden}
+.svg-symbols{position:absolute;width:0;height:0;overflow:hidden}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.corner-stack{position:fixed;inset:auto 0 0 0;display:flex;flex-direction:column;align-items:flex-end;gap:7px;padding:8px 10px 10px}
+.corner-card{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+button{font:inherit;color:inherit;cursor:pointer}
+.link{background:none;border:0;padding:2px 4px;color:var(--muted)}
+.link:hover{color:var(--ink)}
+.primary{background:var(--accent);border:1px solid var(--accent);color:var(--bg);border-radius:8px;padding:4px 12px;font-weight:600}
+.row-actions button:not(.primary):not(.link){background:var(--surface-raised);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.row-actions{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:7px}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* The bubble over Dobby: the most important task, as in ChatGPT (te necesita, falló, listo, trabajando). */
+.corner-bubble{display:flex;align-items:flex-start;gap:6px}
+.bubble-main{flex:1;display:flex;gap:7px;align-items:flex-start;text-align:left;background:none;border:0;padding:0;min-width:0}
+#corner-bubble-text{overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.bubble-actions{display:flex;gap:2px}
+.dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;margin-top:5px;background:var(--accent)}
+.corner-bubble[data-state="running"] .dot{animation:pulse 1.2s ease-in-out infinite}
+.corner-bubble[data-state="needs_input"]{border-color:var(--bd-8d7050,#8d7050)}
+.corner-bubble[data-state="needs_input"] .dot{background:var(--fg-e3c16f,#e3c16f)}
+.corner-bubble[data-state="blocked"]{border-color:var(--bd-6d4642,#6d4642);background:var(--bg-2e2020,#2e2020);color:var(--fg-f3c9c4,#f3c9c4)}
+.corner-bubble[data-state="blocked"] .dot{background:var(--bd-e07a6f,#e07a6f)}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.corner-bubble[data-state="running"] .dot{animation:none}}
+
+.corner-threads{max-height:220px;overflow:auto;padding:5px}
+.thread{display:flex;align-items:flex-start;gap:7px;width:100%;padding:6px;border:0;border-radius:8px;background:none;text-align:left}
+.thread:hover{background:var(--surface-raised)}
+.thread .what{flex:1;min-width:0}
+.thread-row{display:flex;align-items:center;gap:4px}
+.thread-row .thread{flex:1}
+.thread[data-state="needs_input"] .dot{background:var(--fg-e3c16f,#e3c16f)}
+.thread[data-state="blocked"] .dot{background:var(--bd-e07a6f,#e07a6f)}
+
+.answer-who{margin:0 0 4px;font-size:11px;color:var(--muted)}
+.corner-answer.failed{border-color:var(--bd-6d4642,#6d4642);background:var(--bg-2e2020,#2e2020);color:var(--fg-f3c9c4,#f3c9c4)}
+.corner-answer.failed .answer-who{color:inherit;font-weight:600}
+.answer-text{max-height:190px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.corner-confirm p{margin:0}
+.corner-form textarea{width:100%;min-height:44px;max-height:120px;resize:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+.hint{margin:5px 0 0;font-size:11px;color:var(--muted)}
+
+/* Dobby himself: drag him to move the little window. */
+.corner-pet{display:flex;flex-direction:column;align-items:center;cursor:grab;user-select:none;-webkit-user-select:none}
+.corner-pet dobby-mascota{--dobby-size:112px;display:block}
+.mascot-text{display:none}
+.corner-pet.text-only dobby-mascota{display:none!important}
+.corner-pet.text-only .mascot-text{display:block;padding:5px 9px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);font-size:12px}
+.corner-pet.text-only[data-state="working"] .mascot-text{color:var(--ink)}
+/* Reduced motion: a still Dobby (the first frame of «en espera»), as ChatGPT's pets do. */
+.corner-pet.still dobby-mascota{display:none!important}
+.corner-pet.still::before{content:"";display:block;width:112px;height:112px;background:url(/dobby-sprites.png) 0% 100%/600% 400% no-repeat}
+
+/* free mode asks (0.1.56): what an AI wants to do, answered here without opening DOBBY. */
+.corner-ask{border-color:var(--bd-8d7050,#8d7050)}
+.ask-title{margin:0 0 6px;font-weight:600;color:var(--ink)}
+.corner-detail{margin:0 0 6px;max-height:120px;overflow:auto;padding:6px 8px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font:11.5px/1.4 Consolas,"Cascadia Mono",monospace;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+.ask-warning{color:var(--fg-e3c27f,#e3c27f)}
+.ask-actions{flex-wrap:wrap;justify-content:flex-end}
+.corner-controls{display:flex;gap:3px;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:999px}
+.corner-controls button{position:relative;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--muted)}
+.corner-controls button:hover,.corner-controls button[aria-pressed="true"],.corner-controls button[aria-expanded="true"]{background:var(--surface-raised);color:var(--ink)}
+.corner-controls button.listening{color:var(--accent);background:var(--surface-raised)}
+.corner-controls button.listening .icon{animation:pulse 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.corner-controls button.listening .icon{animation:none}}
+.count{position:absolute;top:1px;right:1px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:var(--accent);color:var(--bg);font-size:9px;line-height:14px;font-weight:700}
+body.mini .corner-pet{display:none}
+.corner-menu{position:fixed;right:10px;bottom:52px;width:auto;min-width:190px;padding:4px;display:flex;flex-direction:column;z-index:5}
+.corner-menu button{background:none;border:0;border-radius:7px;padding:7px 10px;text-align:left}
+.corner-menu button:hover{background:var(--surface-raised)}

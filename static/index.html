@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="workbench-token" content="__CSRF__">
+<meta id="dobby-ui-build" name="dobby-ui-build" content="__DOBBY_UI_BUILD__">
+<meta id="theme-color" name="theme-color" content="#141516">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/favicon.ico">
+<title>DOBBY</title>
+<link rel="stylesheet" href="/themes.css"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/racha.css"><link rel="stylesheet" href="/arte-racha.css"><script src="/theme.js"></script><script src="/dobby-mascota.js" defer></script><script src="/region.js" defer></script><script src="/album.js" defer></script><script src="/app.js" defer></script>
+</head>
+<body>
+<svg class="svg-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4"/></symbol>
+  <symbol id="icon-desk" viewBox="0 0 24 24"><path d="M4 5h16v12H4zM8 21h8M12 17v4M8 9h8M8 13h5"/></symbol>
+  <symbol id="icon-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6M12 7v5l3 2"/></symbol>
+  <symbol id="icon-memory" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M10 10h4v4h-4zM9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></symbol>
+  <symbol id="icon-plug" viewBox="0 0 24 24"><path d="m8 3 3 3m5 5 3 3M4 10l6-6 10 10-6 6zM7 17l-4 4M12 8l4-4M16 12l4-4"/></symbol>
+  <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+  <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .6-1.5 1-1.5 2.5M12 17h.01"/></symbol>
+  <symbol id="icon-flame" viewBox="0 0 24 24"><path d="M12 3c1 3.5 6 6.5 6 11a6 6 0 0 1-12 0c0-2 1-4 3-6 0 2 1 4 2 4 1-3-1-5 1-9Z"/></symbol>
+  <symbol id="icon-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18M11 13v2h2v-2"/></symbol>
+  <symbol id="icon-clip" viewBox="0 0 24 24"><path d="m8 13 7-7a3 3 0 0 1 4 4L9 20a5 5 0 0 1-7-7L13 2m-1 7-7 7a1.5 1.5 0 0 0 2 2l8-8"/></symbol>
+  <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="icon-quote" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></symbol>
+  <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+  <symbol id="icon-move" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 13h7m-3-3 3 3-3 3"/></symbol>
+</svg>
+<div id="window-bar" class="window-bar window-drag" hidden><div id="window-menu" class="window-menu" role="menu" aria-label="Menú de DOBBY" hidden></div></div>
+<section id="notices-panel" class="notices-panel" role="dialog" aria-modal="false" aria-labelledby="notices-title" hidden>
+  <header class="notices-head"><div><h2 id="notices-title">Avisos</h2><p id="notices-sub" class="fine">Lo más urgente primero.</p></div><button id="notices-close" type="button" class="icon-button" title="Cerrar" aria-label="Cerrar avisos"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"/></svg></button></header>
+  <div id="notices-list" class="notices-list" aria-live="polite"></div>
+  <footer class="notices-foot"><button id="notices-whatsapp" type="button" class="text-button">📲 Recibirlos en WhatsApp con Muse</button></footer>
+</section>
+<main id="main-workspace">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="D.O.B.B.Y." title="Digital Organizer &amp; Brainstorming Buddy for You"><img class="brand-logo" src="/dobby-logo.png" alt="" width="28" height="28">D.O.B.B.Y.</a>
+    <button id="app-version" type="button" class="app-version" aria-haspopup="dialog" aria-controls="version-dialog" title="Ver versión y comprobar cambios"><span id="app-version-number">v__DOBBY_VERSION__</span><span id="app-version-state">Comprobando…</span></button>
+    <div class="header-divider"></div><span id="breadcrumb">Mesa de trabajo</span>
+    <div class="project-picker">
+      <label for="project" class="sr-only">Proyecto</label><select id="project" aria-label="Proyecto"></select>
+      <button id="new-project" class="icon-button" title="Crear un proyecto" aria-label="Crear un proyecto"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plus"/></svg></button>
+      <button id="move-current-chat" type="button" class="icon-button" title="Mover este chat a otro proyecto" aria-label="Mover este chat a otro proyecto" aria-haspopup="dialog" aria-controls="move-chat-dialog" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-move"/></svg></button>
+    </div>
+    <button id="notices-open" type="button" class="icon-button notices-open" title="Avisos" aria-label="Avisos" aria-haspopup="true" aria-expanded="false" aria-controls="notices-panel"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-bell"/></svg><span id="notices-count" class="notices-count" aria-hidden="true" hidden></span></button>
+    <button id="post-alerts-open" type="button" aria-haspopup="dialog" aria-controls="post-alerts-dialog" hidden>Posts pendientes</button>
+    <button id="imports-reminder-open" type="button" title="Toca exportar tus chats de ChatGPT y Claude" hidden>Exportar chats</button>
+    <button id="new-chat" type="button" title="Nueva conversación" aria-label="Nueva conversación"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plus"/></svg><span>Nueva conversación</span></button>
+  </header>
+  <section id="desk" class="workspace" aria-label="Mesa de trabajo">
+    <h1 class="sr-only">Mesa de trabajo</h1>
+    <div id="update-notice" class="update-notice" role="status" aria-live="polite" hidden><span class="update-notice-dot" aria-hidden="true"></span><div class="update-notice-text"><strong id="update-notice-title"></strong><span id="update-notice-sub"></span></div><div class="update-notice-actions"><button id="update-notice-changes" type="button" class="text-button">Qué cambió</button><button id="update-notice-later" type="button" class="text-button">Más tarde</button><button id="update-notice-go" type="button" class="primary">Reabrir ahora</button></div></div>
+    <div id="chat-scroll" class="chat-scroll" role="region" aria-label="Conversación y contexto" tabindex="0">
+      <div class="chat-content">
+        <div id="conversation" role="log" aria-label="Conversación"></div>
+        <details id="context-options" class="context-options">
+          <summary><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-memory"/></svg><span>Contexto de esta tarea</span></summary>
+          <div class="context-content">
+            <details class="task-details"><summary><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-clip"/></svg> Material de referencia</summary><textarea id="details" rows="3" placeholder="Código, error o datos de la tarea." aria-label="Datos de la tarea"></textarea></details>
+            <label class="memory-mode-label" data-help="memory-auto-help" aria-describedby="memory-auto-help">Memoria<select id="memory-mode" aria-label="Uso de memoria"><option value="auto">Auto</option><option value="manual">Manual</option><option value="off">Sin memoria</option></select></label>
+            <p id="memory-auto-help" hidden>Auto recupera notas aprobadas generales y del proyecto actual: contexto básico y hasta seis notas dentro de 6.000 caracteres adicionales. Las que marcas se fijan manualmente. Manual usa solo las marcadas; Sin memoria no añade notas nuevas. El historial puede contener datos ya conversados. La selección es local; el texto enviado sí cuenta como entrada.</p>
+            <p class="fine">Las notas marcadas quedan fijadas. Auto también busca las relevantes.</p><div id="note-choices"></div><div class="context-actions"><button id="suggest" class="text-button">Sugerir notas relacionadas</button><button id="go-memory" class="text-button">Revisar memoria</button><button id="prepare" class="text-button">Ver contexto antes de enviar</button></div><p id="suggestion-info" class="fine" aria-live="polite"></p>
+            <section class="prompt-card" aria-label="Contexto preparado" aria-live="polite">
+              <div id="prompt-empty"></div>
+              <div id="prepared" hidden>
+                <div class="result-heading"><h2>Contexto preparado</h2><span id="prompt-count" class="tiny"></span></div>
+                <div class="route"><div class="resolved-route"><span id="resolved-mode" class="chip"></span><span id="resolved-provider" class="chip"></span></div><strong id="recommendation"></strong><details class="route-reason"><summary>Por qué esta elección</summary><p id="reason"></p></details><ul id="missing"></ul></div>
+                <details class="prompt-details"><summary>Revisar el texto completo</summary><label for="prompt" class="sr-only">Texto completo para copiar</label><textarea id="prompt" rows="12" readonly></textarea><p id="estimate" class="fine"></p></details>
+                <div class="actions"><button id="copy" class="primary">Copiar contexto</button><button id="save">Guardar contexto</button><button id="download">Descargar .md</button></div>
+              </div>
+            </section>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="composer-footer">
+      <section class="composer" aria-label="Escribir un mensaje">
+        <div id="mascot-dock" class="mascot-dock" data-state="appearing" hidden><dobby-mascota id="mascot" state="appearing"></dobby-mascota><span id="mascot-waiting" class="mascot-waiting" role="img" aria-label="Dobby"></span><span id="mascot-text" class="mascot-text">Dobby · Apareciendo…</span></div>
+        <label for="task" class="sr-only">Mensaje</label>
+        <textarea id="task" rows="1" placeholder="Escribe qué necesitas hacer."></textarea>
+        <div id="attachment-list" role="list" aria-label="Archivos adjuntos" hidden></div>
+        <div id="reference-list" role="list" aria-label="Chats de referencia" hidden></div>
+        <div class="composer-bottom">
+          <button id="attach-files" type="button" class="icon-button" title="Adjuntar archivos" aria-label="Adjuntar archivos"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-clip"/></svg></button>
+          <button id="add-reference" type="button" class="icon-button" title="Usar otro chat (o unos párrafos) como referencia" aria-label="Usar otro chat como referencia" aria-haspopup="dialog" aria-controls="reference-dialog"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-quote"/></svg></button>
+          <label for="persona" class="sr-only">Modo de DOBBY</label><select id="persona" class="composer-persona" aria-label="Modo de DOBBY" aria-describedby="persona-help" title="Modo de DOBBY · Normal solo conversa; {{free_mode}} puede leer y cambiar archivos de tu PC con tu aprobación"><option value="normal">Normal</option><option value="elfo">{{free_mode}}</option></select><span id="persona-dots" class="mode-dots" role="group" aria-label="Modos del grupo" hidden></span>
+          <input id="file-input" type="file" multiple accept="image/png,image/jpeg,image/webp,text/plain,text/markdown,text/csv,application/json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.txt,.md,.csv,.json,.log,.py,.js,.ts,.tsx,.jsx,.html,.css,.xml,.yaml,.yml,.pdf,.docx" hidden>
+          <button id="configuration-button" type="button" aria-label="Abrir configuración del mensaje" aria-describedby="configuration-summary" aria-haspopup="dialog" aria-controls="configuration-dialog" title="Configuración del mensaje"><span id="configuration-summary">Auto</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg></button>
+          <button id="send" class="prepare-button primary" title="Enviar (Enter). Shift+Enter añade una línea." aria-label="Enviar mensaje" disabled><span id="send-label" class="sr-only">Enviar</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"/></svg></button>
+        </div>
+      </section>
+      <div class="footer-meta"><button id="context-toggle" type="button" class="context-toggle" aria-controls="context-options" aria-expanded="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-memory"/></svg><span>Contexto</span><span id="selected-count" class="note-count">Auto</span></button><p id="chat-status" role="status" aria-live="polite"></p></div>
+    </div>
+  </section>
+</main>
+<aside class="utility-rail" aria-label="Herramientas del espacio">
+  <nav>
+    <button class="nav active" data-tab="desk" title="Mesa de trabajo" aria-label="Mesa de trabajo" aria-pressed="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-desk"/></svg><span>Mesa</span></button>
+    <div class="rail-divider"></div>
+    <button class="nav" data-tab="history" title="Chats y proyectos" aria-label="Chats y proyectos" aria-pressed="false" aria-controls="utility-panel"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-history"/></svg><span>Chats</span></button>
+    <button class="nav" data-tab="memory" title="Memoria" aria-label="Memoria" aria-pressed="false" aria-controls="utility-panel"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-memory"/></svg><span>Memoria</span></button>
+    <button class="nav" data-tab="jobs" title="Empleo" aria-label="Empleo" aria-pressed="false" aria-controls="utility-panel"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-briefcase"/></svg><span>Empleo</span></button>
+    <button class="nav" data-tab="game" title="Racha y monedas" aria-label="Racha y monedas" aria-pressed="false" aria-controls="utility-panel"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-flame"/></svg><span>Racha</span></button>
+  </nav>
+  <div class="rail-footer"><button class="nav" data-tab="settings" title="Ajustes" aria-label="Ajustes" aria-pressed="false" aria-controls="utility-panel"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-settings"/></svg><span>Ajustes</span></button><button class="nav" data-tab="help" title="Ayuda" aria-label="Ayuda" aria-pressed="false" aria-controls="utility-panel"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-help"/></svg><span>Ayuda</span></button></div>
+</aside>
+<aside id="utility-panel" class="utility-panel" aria-labelledby="panel-title" hidden>
+  <div id="solo-bar" class="solo-bar" hidden><span id="solo-name" class="solo-name">DOBBY</span><span class="solo-actions"><button id="solo-shortcut" type="button" class="text-button" title="Pone un icono en tu Escritorio que abre solo esta app">Crear acceso directo</button><a id="solo-full" href="/" class="text-button">Abrir DOBBY completo</a></span></div>
+  <div id="panel-resizer" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="utility-panel" aria-label="Ajustar ancho del panel" title="Arrastra para ajustar el ancho. Usa las flechas o haz doble clic para restablecerlo."></div>
+  <div class="panel-header"><h2 id="panel-title" tabindex="-1">Chats</h2><button id="panel-new-chat" type="button" class="icon-button" aria-label="Nueva conversación" title="Nueva conversación" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plus"/></svg></button><button id="close-panel" class="icon-button" aria-label="Cerrar panel" title="Cerrar panel"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"/></svg></button></div>
+  <section id="memory" class="page" hidden>
+    <div class="memory-toolbar"><button id="add-note" class="primary">＋ Nueva memoria</button><button id="memory-review-now" type="button">Revisar novedades</button></div>
+    <div class="memory-views" role="group" aria-label="Forma de ver las memorias"><button id="memory-view-list" type="button" aria-pressed="true">Lista</button><button id="memory-view-tree" type="button" aria-pressed="false">Árbol</button></div>
+    <details id="memory-review-settings"><summary>Revisión de memorias</summary><label>Frecuencia<select id="memory-review-frequency"><option value="monthly">Mensual · último día, 18:00 local</option><option value="off">Solo manual</option></select></label><p class="fine">Último día de cada mes a las 18:00 local, sin consultas IA. DOBBY debe estar abierto; recupera la revisión pendiente al volver. Solo tus mensajes locales, con confirmación antes de guardar. Las otras apps no están sincronizadas.</p></details>
+    <p id="memory-review-next" class="fine"></p><p id="memory-review-status" class="fine" role="status" aria-live="polite"></p><div id="memory-review-list"></div>
+    <div id="memory-list" class="memory-groups"></div>
+  </section>
+  <section id="history" class="page" hidden>
+    <label for="history-search" class="sr-only">Buscar en tus chats</label><input id="history-search" class="history-search" type="search" placeholder="Buscar en tus chats" autocomplete="off">
+    <div id="history-list"></div>
+    <div id="knowledge-view" class="knowledge-view" hidden>
+    <details id="knowledge-about" class="knowledge-about">
+      <summary><span id="knowledge-name" hidden></span><span>Cambiar nombre, objetivo o dónde está</span></summary>
+      <form id="knowledge-about-form"><label>Nombre<input id="knowledge-project-name" required maxlength="100"></label><label>Objetivo<textarea id="knowledge-project-goal" rows="3" required maxlength="2000"></textarea></label><label>Dentro de<select id="knowledge-project-parent"></select></label><button type="submit">Guardar nombre, objetivo y lugar</button></form>
+    </details>
+    <p id="knowledge-inherited" class="fine knowledge-inherited" hidden></p>
+    <h3 class="knowledge-heading">Instrucciones</h3>
+    <p class="fine">Lo que quieres que cualquier IA sepa siempre en este proyecto: de qué trata, en qué vas, cómo quieres las respuestas. Van completas en cada mensaje.</p>
+    <label for="knowledge-instructions" class="sr-only">Instrucciones del proyecto</label>
+    <textarea id="knowledge-instructions" rows="5" maxlength="8000" placeholder="Ejemplo: Es un juego de ritmo hecho en Godot. Explícame cada cambio y no uses recursos de pago."></textarea>
+    <div class="knowledge-row"><span id="knowledge-instructions-count" class="fine"></span><button id="knowledge-instructions-save" type="button" disabled>Guardar instrucciones</button></div>
+    <h3 class="knowledge-heading">Archivos y carpetas</h3>
+    <p class="fine">Documentos, código o notas para que la IA entienda el proyecto (texto, código, PDF con texto o DOCX; las imágenes van en el mensaje). Subir otra vez un archivo con el mismo nombre lo actualiza.</p>
+    <div class="knowledge-actions">
+      <button id="knowledge-upload" type="button">Subir archivos</button>
+      <button id="knowledge-upload-folder" type="button">Subir carpeta</button>
+      <button id="knowledge-new-note" type="button">Nueva nota</button>
+    </div>
+    <label class="knowledge-target">Guardar en la carpeta<input id="knowledge-target-folder" list="knowledge-folders" maxlength="300" placeholder="Sin carpeta"></label>
+    <input id="knowledge-file-input" type="file" multiple hidden accept="text/plain,text/markdown,text/csv,application/json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.txt,.md,.markdown,.csv,.tsv,.json,.jsonl,.log,.py,.js,.mjs,.cjs,.ts,.tsx,.jsx,.html,.css,.xml,.yaml,.yml,.sql,.toml,.ini,.tex,.pdf,.docx,.gd,.gdshader,.tscn,.tres,.cfg,.cs,.c,.h,.cpp,.hpp,.java,.kt,.rs,.go,.rb,.php,.lua,.sh,.ps1,.bat,.cmd,.swift,.dart,.vue,.svelte,.scss,.sass,.less,.rst,.srt">
+    <input id="knowledge-folder-input" type="file" multiple webkitdirectory hidden>
+    <p id="knowledge-budget" class="fine knowledge-budget"></p>
+    <p id="knowledge-status" class="fine" role="status" aria-live="polite"></p>
+    <div id="knowledge-files" class="knowledge-files"></div>
+    </div>
+    <details id="imports" class="imports-box"><summary>ChatGPT y Claude<span id="imports-summary" class="fine"></span></summary><div id="imports-body"></div></details>
+  </section>
+  <section id="jobs" class="page" hidden>
+    <div class="jobs-tabs" role="tablist" aria-label="Partes de Empleo"><button id="jobs-tab-btn-vacancies" type="button" role="tab" data-jobs-tab="vacancies" aria-selected="true" aria-controls="jobs-tab-vacancies">Vacantes</button><button id="jobs-tab-btn-linkedin" type="button" role="tab" data-jobs-tab="linkedin" aria-selected="false" aria-controls="jobs-tab-linkedin">LinkedIn y borradores<span id="jobs-drafts-count" class="tab-count" hidden></span></button><button id="jobs-tab-btn-projects" type="button" role="tab" data-jobs-tab="projects" aria-selected="false" aria-controls="jobs-tab-projects">Proyectos y perfil</button></div>
+    <div id="jobs-tab-vacancies" class="jobs-tab" role="tabpanel" aria-labelledby="jobs-tab-btn-vacancies">
+      <section id="jobs-start" class="jobs-start" hidden aria-labelledby="jobs-start-title">
+        <h3 id="jobs-start-title">👋 Cuéntale a la IA qué trabajo buscas</h3>
+        <p class="fine">Escribe como hablas: qué estudias o sabes hacer, qué trabajo quieres, dónde estás y cuántas horas. La IA llena tu búsqueda y tú la revisas antes de guardar.</p>
+        <label for="jobs-start-message" class="sr-only">Qué trabajo buscas</label>
+        <textarea id="jobs-start-message" rows="3" maxlength="1500" placeholder="Ej.: Estudio Mecatrónica en Monterrey. Busco prácticas de medio tiempo (15–20 h) en automatización, presencial o híbrido."></textarea>
+        <div class="jobs-actions"><label>IA<select id="jobs-start-provider"><option value="Automático">Auto</option><option>Gemini</option><option>ChatGPT</option><option>Claude</option></select></label><button id="jobs-start-go" type="button" class="primary" disabled>Preparar mi búsqueda</button><button id="jobs-start-profile" type="button">Crear mi perfil con IA</button></div>
+        <p id="jobs-start-status" class="fine" role="status" aria-live="polite"></p>
+      </section>
+      <section id="jobs-board" class="jobs-board" aria-label="Tu búsqueda de un vistazo">
+        <div id="jobs-kpis" class="jobs-kpis"></div>
+        <div id="jobs-funnel" class="jobs-funnel" role="group" aria-label="Tus vacantes por etapa"></div>
+        <div id="jobs-tools" class="jobs-tools" role="group" aria-label="Herramientas de Empleo"></div>
+      </section>
+      <button id="jobs-game-strip" type="button" class="game-strip" hidden></button>
+      <div class="jobs-head"><button id="jobs-run" type="button" class="primary">Buscar ahora</button><p id="jobs-status" class="panel-intro" aria-live="polite"></p></div>
+      <div class="jobs-current"><span class="fine">Configuración actual</span><div id="jobs-current-sources" class="jobs-sources" aria-live="polite"></div><button id="jobs-open-keys" type="button" class="link-button">Claves en Ajustes</button></div>
+      <p id="jobs-config-notice" class="fine jobs-config-notice" hidden></p>
+      <details id="jobs-rate" class="jobs-last-search jobs-rate">
+        <summary data-help="jobs-rate-help" aria-describedby="jobs-rate-help">¿Me conviene esta plaza? <span class="fine">pega un anuncio y DOBBY te dice sí o no</span></summary>
+        <p id="jobs-rate-help" hidden>Pega el texto de un anuncio que encontraste tú (o su enlace, si el sitio deja leerlo). DOBBY lo compara con tu perfil y con lo que buscas, y una IA ligera lo califica: sí, tal vez o no. Es 1 consulta corta; la plaza queda en tus Vacantes. No aplica ni manda nada.</p>
+        <div class="jobs-rate-body">
+          <label for="jobs-rate-text">Texto del anuncio</label><textarea id="jobs-rate-text" rows="6" maxlength="20000" placeholder="Copia aquí el anuncio: puesto, empresa, requisitos, horario, sueldo…"></textarea>
+          <div class="search-preferences-grid">
+            <label>Enlace · opcional<input id="jobs-rate-url" type="url" maxlength="500" autocomplete="off" placeholder="https://…"></label>
+            <label>Puesto · opcional<input id="jobs-rate-title" maxlength="160" autocomplete="off"></label>
+            <label>Empresa · opcional<input id="jobs-rate-employer" maxlength="120" autocomplete="off"></label>
+          </div>
+          <div class="jobs-actions"><label>Conexión<select id="jobs-rate-provider"><option value="Automático">Auto</option><option>ChatGPT</option><option>Claude</option><option>Gemini</option></select></label><button id="jobs-rate-go" type="button" class="primary" disabled>Calificar</button><span class="fine">1 consulta corta · no aplica por ti</span></div>
+          <p id="jobs-rate-status" class="fine" role="status" aria-live="polite"></p>
+          <div id="jobs-rate-result" class="jobs-rate-result" hidden></div>
+        </div>
+      </details>
+      <details id="jobs-cvs" class="jobs-last-search jobs-cvs">
+        <summary data-help="jobs-cvs-help" aria-describedby="jobs-cvs-help">Tus CV <span id="jobs-cvs-count" class="fine"></span></summary>
+        <p id="jobs-cvs-help" hidden>Los CV que hace DOBBY y los que subes tú, cada uno con su enfoque. «CV para esta plaza», en cada vacante, revisa primero esta lista y solo hace uno nuevo si ninguno sirve. Los archivos se quedan en tu PC, en data/empleo/cvs.</p>
+        <div class="jobs-cvs-body">
+          <div id="jobs-cvs-list" class="cv-list"></div>
+          <details id="jobs-cvs-add" class="cv-add"><summary>Agregar un CV que ya tienes</summary>
+            <div class="search-preferences-grid">
+              <label>CV en PDF<input id="cv-file" type="file" accept="application/pdf,.pdf"></label>
+              <label>¿A qué va dirigido?<input id="cv-focus" maxlength="80" list="cv-focus-hints" autocomplete="off" placeholder="Ej.: Programación, Manufactura…"></label>
+              <label>Idioma<select id="cv-language"><option value="en">Inglés</option><option value="es">Español</option></select></label>
+            </div>
+            <datalist id="cv-focus-hints"></datalist>
+            <div class="jobs-actions"><button id="cv-add" type="button" disabled>Agregar a la lista</button><span class="fine">DOBBY lee su texto para compararlo con cada plaza; no usa IA.</span></div>
+            <p id="cv-add-status" class="fine" role="status" aria-live="polite"></p>
+          </details>
+        </div>
+      </details>
+      <details id="jobs-search-preferences" class="jobs-last-search">
+        <summary data-help="jobs-preferences-help" aria-describedby="jobs-preferences-help">Qué estoy buscando <span id="jobs-preferences-summary" class="fine"></span></summary>
+        <p id="jobs-preferences-help" hidden>Edita el destino de la búsqueda, las horas y el tipo de puesto. No cambia tu ubicación personal ni tu perfil profesional. Guardar no consulta IA ni busca vacantes; Buscar ahora usa los criterios guardados.</p>
+        <div class="search-preferences-body">
+          <details id="search-ai-box" class="search-preferences-extra">
+            <summary>Pedir cambios con IA</summary>
+            <label for="search-ai-message">Dime qué quieres cambiar</label><textarea id="search-ai-message" rows="2" maxlength="1500" placeholder="Ej.: pon que soy ingeniero mecatrónico cursando un máster en IA, y busca prácticas de automatización."></textarea>
+            <div class="jobs-actions"><label>Conexión<select id="search-ai-provider"><option value="Automático">Auto</option><option>ChatGPT</option><option>Claude</option><option>Gemini</option></select></label><button id="search-ai-propose" type="button" disabled>Proponer con IA</button><span class="fine">1 consulta corta · revisas antes de guardar</span></div>
+            <p id="search-ai-status" class="fine" role="status" aria-live="polite"></p>
+          </details>
+
+          <div class="search-preferences-grid">
+            <label>País de búsqueda<input id="search-country" maxlength="80" autocomplete="off"></label>
+            <label>Ciudad o zona<input id="search-city" maxlength="100" autocomplete="off"></label>
+            <label>Horas ideales · mínimo<input id="search-ideal-min" type="number" min="1" max="80" step="1"></label>
+            <label>Horas ideales · máximo<input id="search-ideal-max" type="number" min="1" max="80" step="1"></label>
+            <label>Límite de horas por semana<input id="search-max-hours" type="number" min="1" max="80" step="1"></label>
+            <label>Disponible hasta · opcional<input id="search-leave-by" type="month"></label>
+          </div>
+          <fieldset class="search-modes"><legend>Modalidades</legend><label><input id="search-onsite" type="checkbox">Presencial</label><label><input id="search-hybrid" type="checkbox">Híbrido</label><label><input id="search-remote" type="checkbox">Remoto</label></fieldset>
+          <label class="search-preferences-notes" data-help="search-profile-help">Mi perfil para esta búsqueda<textarea id="search-profile-description" rows="2" maxlength="600" aria-describedby="search-profile-help" placeholder="Describe tu perfil con tus palabras; también puedes pedir el cambio a la IA."></textarea></label>
+          <p id="search-profile-help" hidden>Descripción declarada para orientar la búsqueda. No modifica tu expediente, memorias ni acredita títulos terminados. Editarla y guardarla a mano no usa IA.</p>
+          <label class="search-preferences-notes">Tipo de puesto y disponibilidad<textarea id="search-notes" rows="2" maxlength="600" placeholder="Ej.: prácticas o tiempo completo, disponible a partir de agosto, sin turnos de noche."></textarea></label>
+          <details class="search-preferences-extra"><summary>Áreas, términos y fuentes</summary><div class="search-preferences-grid">
+            <label>Áreas preferidas · una por línea<textarea id="search-areas" rows="3" maxlength="2424"></textarea></label>
+            <label>Áreas cercanas · opcional<textarea id="search-adjacent" rows="3" maxlength="2424"></textarea></label>
+            <label>Puestos o términos · hasta 12<textarea id="search-keywords" rows="3" maxlength="1212"></textarea></label>
+            <label>Fuentes para la búsqueda web<textarea id="search-sites" rows="3" maxlength="2020"></textarea></label>
+            <label>Tipos de trabajo excluidos · opcional<textarea id="search-excluded" rows="3" maxlength="2424"></textarea></label>
+          </div><label class="search-check"><input id="search-exclude-senior" type="checkbox">Excluir puestos sénior</label></details>
+          <div class="jobs-actions"><button id="search-preferences-save" type="button" class="primary">Guardar criterios</button><button id="search-preferences-reload" type="button">Recargar guardados</button></div>
+          <p id="search-preferences-status" class="fine" role="status" aria-live="polite"></p>
+        </div>
+      </details>
+      <p id="jobs-preferences-notice" class="fine" hidden></p>
+      <details id="jobs-search-plan" class="jobs-last-search">
+        <summary data-help="job-search-help" aria-describedby="job-search-help">Buscadores y filtros</summary>
+        <p id="job-search-help" hidden>Consulta los términos y filtros configurados. Las consultas ejecutadas se guardan aparte, dentro de cada búsqueda; abrir esta información no consulta una IA.</p>
+        <div id="jobs-search-plan-body" class="job-query-groups"></div>
+      </details>
+      <details id="jobs-last-search" class="jobs-last-search" hidden>
+        <summary id="jobs-last-search-label" data-help="search-history-help" aria-describedby="search-history-help">Detalle de la última búsqueda</summary>
+        <p id="search-history-help" hidden>Estos resultados corresponden a esa búsqueda. Guardar claves no modifica el informe anterior.</p>
+        <div id="jobs-sources" class="jobs-sources"></div>
+        <div id="jobs-report" class="usage-card" hidden></div>
+        <details id="jobs-query-details"><summary>Dónde y qué buscó realmente</summary><div id="jobs-search-queries" class="job-query-groups"></div></details>
+      </details>
+      <p id="jobs-featured-status" class="fine" aria-live="polite"></p>
+      <p id="job-featured-help" hidden>DOBBY filtra todas las ofertas localmente y pasa hasta 30 candidatas a la misma consulta web de ChatGPT. Las elecciones válidas se destacan primero; cualquier complemento local se identifica. No garantiza que cumplas todos los requisitos.</p>
+      <p id="job-requirements-help" hidden>Compara requisitos detectados en el resumen de la oferta con tu perfil guardado. Cumples solo con evidencia compatible; por confirmar no significa que no sepas hacerlo. Revisa siempre el anuncio completo.</p>
+      <div id="jobs-filters" class="jobs-filters" aria-label="Filtrar vacantes">
+        <button id="jobs-featured-filter" type="button" data-filter="destacadas" class="jobs-filter active" data-help="job-featured-help" aria-describedby="job-featured-help">Destacadas</button>
+        <button type="button" data-filter="nueva" class="jobs-filter">Nuevas</button><button type="button" data-filter="interesa" class="jobs-filter">Me interesan</button><button type="button" data-filter="proceso" class="jobs-filter">Candidaturas</button><button type="button" data-filter="todas" class="jobs-filter">Todas</button><button type="button" data-filter="descartada" class="jobs-filter">Descartadas</button>
+      </div>
+      <div class="jobs-list-nav"><span id="jobs-list-label">Vacantes</span><button id="jobs-insight-all" type="button" hidden>Resumir destacadas con IA</button></div>
+      <p id="jobs-insight-status" class="fine" role="status" aria-live="polite"></p>
+      <p id="jobs-list-help" hidden>Esta lista tiene su propio desplazamiento. Usa las flechas o Avanzar página cuando esté enfocada. LinkedIn y los borradores están en su propia pestaña.</p>
+      <div id="jobs-list" class="jobs-list" role="region" tabindex="0" aria-labelledby="jobs-list-label" aria-describedby="jobs-list-help"></div>
+      <details class="help-section" id="game-apply-box"><summary data-help="game-apply-help" aria-describedby="game-apply-help">Registrar un CV enviado fuera de DOBBY</summary>
+        <p id="game-apply-help" hidden>Para lo que mandaste por LinkedIn, Indeed o la web de una empresa. Queda en Vacantes como Enviada y suma sus monedas. Como siempre, sin la prueba del envío no cuenta.</p>
+        <form id="game-apply-form" class="game-form">
+          <label>Puesto<input id="game-apply-title" maxlength="160" autocomplete="off" required></label>
+          <label>Empresa<input id="game-apply-employer" maxlength="120" autocomplete="off" required></label>
+          <label>Enlace (opcional)<input id="game-apply-url" maxlength="500" inputmode="url" autocomplete="off" placeholder="https://…"></label>
+          <label class="wide">Cómo la enviaste<textarea id="game-apply-note" rows="2" maxlength="1000" required placeholder="Ej.: por LinkedIn Easy Apply el 27 nov"></textarea></label>
+          <div class="jobs-actions wide"><button id="game-apply-save" type="submit" class="primary">Registrar CV enviado</button></div>
+        </form>
+      </details>
+    </div>
+    <div id="jobs-tab-linkedin" class="jobs-tab" role="tabpanel" aria-labelledby="jobs-tab-btn-linkedin" hidden>
+      <details class="help-section" id="jobs-linkedin-box" open><summary id="linkedin-help-trigger" data-help="linkedin-help" aria-describedby="linkedin-help">LinkedIn</summary>
+        <p id="linkedin-help" hidden>Los posts siguen tu estilo: inglés primero y español después, con párrafos naturales y solo hechos comprobables. El titular, Acerca de y proyectos se preparan en inglés para que los pegues en tu perfil. Publicar un post con la API oficial de LinkedIn siempre requiere tu confirmación.</p>
+        <div class="jobs-actions"><button type="button" id="draft-linkedin-profile">Titular y Acerca de</button><button type="button" id="draft-linkedin-projects">Proyectos</button></div>
+        <div class="jobs-actions"><label for="jobs-project" class="sr-only">Proyecto para el post</label><select id="jobs-project"></select><button type="button" id="draft-linkedin-post">Escribir post · EN / ES</button></div>
+        <details class="editorial-context"><summary data-help="editorial-help" aria-describedby="editorial-help">Fecha y aprendizajes relacionados</summary>
+          <p id="editorial-help" hidden>Opcional. Solo se mencionan conexiones que hayas documentado; las fechas antiguas o desconocidas se cuentan sin enfatizar su antigüedad.</p>
+          <label>Fecha de la experiencia o del evento<input id="post-event-date" type="date"></label>
+          <label>Proyecto anterior del que aprovechaste algo<select id="post-previous-project"></select></label>
+          <label>Qué aprendizaje aplicaste<textarea id="post-learning" rows="2" maxlength="800" placeholder="Ej.: aproveché lo aprendido en… No hace falta conectar proyectos que no tienen relación."></textarea></label>
+          <div class="jobs-actions"><button id="post-context-save" type="button">Guardar contexto</button><button id="post-project-add" type="button">Añadir proyecto</button></div>
+          <p id="post-context-status" class="fine"></p>
+        </details>
+        <div class="jobs-actions"><button type="button" id="jobs-project-done">Ya lo publiqué · quitar de pendientes</button></div>
+        <details class="jobs-posted" id="jobs-posted-box" hidden><summary>Proyectos retirados de pendientes</summary><div id="jobs-posted-projects"></div></details>
+        <p id="post-photos-help" hidden>Puedes añadir fotos antes de publicar: JPG/PNG, hasta 4 fotos, 8 MiB por foto y 16 MiB en total. También un PDF (un certificado, por ejemplo): DOBBY convierte sus páginas en imágenes PNG, aquí en tu PC y sin IA, y si tiene varias eliges cuáles. Las fotos encontradas o generadas con otra IA se añaden después de guardarlas en tu equipo.</p>
+        <div class="jobs-actions"><a id="linkedin-profile-link" class="button-link" target="_blank" rel="noopener noreferrer" hidden>Ir a mi perfil de LinkedIn ↗</a><button type="button" id="linkedin-profile-edit">Guardar enlace de mi perfil</button></div>
+        <p id="jobs-linkedin-status" class="fine"></p>
+        <div class="jobs-actions"><button type="button" id="linkedin-connect">Conectar LinkedIn</button><button type="button" id="linkedin-disconnect" hidden>Desconectar</button></div>
+      </details>
+      <details class="help-section" id="jobs-drafts-box" open><summary data-help="drafts-help" aria-describedby="drafts-help">Borradores</summary><p id="drafts-help" hidden>Abre una tarjeta para ver el texto, añadir fotos y publicar o programar. La × quita la copia local; puedes recuperarla en Eliminados.</p><div class="jobs-actions"><button id="post-schedule-queue" type="button" hidden>Programar varios</button></div><div id="jobs-drafts" class="jobs-drafts"></div>
+        <details id="jobs-deleted-box" class="jobs-deleted" hidden><summary>Eliminados</summary><div id="jobs-deleted-drafts"></div></details>
+      </details>
+      <details class="help-section" id="jobs-published-box" hidden><summary data-help="published-help" aria-describedby="published-help">Publicados <span id="jobs-published-count" class="tab-count"></span></summary><p id="published-help" hidden>Los posts que ya salieron en LinkedIn, del más reciente al más viejo. Se quedan aquí para consultarlos o copiarlos; cambiarlos aquí no cambia lo publicado.</p><div id="jobs-published" class="jobs-drafts"></div></details>
+    </div>
+    <div id="jobs-tab-projects" class="jobs-tab" role="tabpanel" aria-labelledby="jobs-tab-btn-projects" hidden>
+      <details class="help-section" id="monthly-box" open><summary data-help="monthly-help monthly-budget" aria-describedby="monthly-help monthly-budget">Revisión de proyectos al final del mes</summary>
+        <p id="monthly-help" hidden>Consulta breve a ChatGPT, Claude y Gemini con los proyectos y avances profesionales registrados para LinkedIn en DOBBY. No puede leer los chats de otras aplicaciones ni comparte tus memorias privadas.</p>
+        <label class="monthly-toggle"><input id="monthly-enabled" type="checkbox">Activar revisión mensual · último día a las 18:00 local</label>
+        <label>Avances de este mes para compartir con las tres IA<textarea id="monthly-notes" rows="3" maxlength="1500" placeholder="Proyectos, hackathons o avances que hiciste fuera de DOBBY y quieras revisar para LinkedIn. Solo hechos que puedas confirmar."></textarea></label>
+        <div class="jobs-actions"><button id="monthly-save" type="button">Guardar</button><button id="monthly-run" type="button" data-help="monthly-budget" aria-describedby="monthly-budget">Revisar este mes</button></div>
+        <p id="monthly-status" class="fine" aria-live="polite"></p><p id="monthly-budget" hidden></p>
+        <div id="monthly-answers"></div><details id="monthly-evidence-box" hidden><summary>Contexto profesional compartido</summary><div id="monthly-evidence"></div></details>
+      </details>
+      <details class="help-section" id="jobs-profile-box" open><summary>Tu perfil</summary><div id="jobs-profile"></div></details>
+    </div>
+  </section>
+  <section id="game" class="page game-tab" hidden>
+    <div id="game-content" hidden>
+      <div class="game-views" role="group" aria-label="Vistas de Racha y monedas">
+        <button type="button" id="game-progress-button" aria-controls="game-progress-view" aria-pressed="true">Mi racha</button>
+        <button type="button" id="game-album-button" aria-controls="game-album-view" aria-pressed="false">Álbum</button>
+        <button type="button" id="game-shop-button" aria-controls="game-shop-view" aria-pressed="false">Tienda</button>
+      </div>
+      <div id="game-progress-view">
+        <div id="game-hero" class="game-hero"></div>
+        <div id="game-pack"></div>
+        <div id="game-summary" class="game-summary" aria-live="polite"></div>
+        <div class="game-weeks-head"><span class="fine">Últimas semanas</span><span id="game-weeks-legend" class="fine"></span></div>
+        <div id="game-weeks" class="game-weeks" role="list" aria-label="Últimas semanas de la racha"></div>
+        <details class="help-section" id="game-tasks-box" open><summary data-help="game-tasks-help" aria-describedby="game-tasks-help">Tareas que dan monedas</summary>
+          <p id="game-tasks-help" hidden>Tus propias tareas, en secciones: Salud, Trabajo, Emocional o las que crees en «Tus secciones». Cada vez que una cuenta te da sus monedas. Puede ser de cada día o de cada semana (y pedirse varias veces: lavarte los dientes 3 veces al día), de días fijos (misa los domingos: solo se marca ese día) o de una sola vez. Con «Si la repites, también da monedas», cada vez de más también suma. Cada tarea lleva su racha, y todo lo que hagas en un día mantiene tu racha de días. «Deshacer» quita la última vez que marcaste.</p>
+          <div id="game-tasks" class="game-tasks" aria-label="Tus tareas"></div>
+          <form id="game-task-form" class="game-form game-task-form">
+            <label class="game-task-name-field">Tarea nueva<input id="game-task-name" maxlength="80" autocomplete="off" placeholder="Ej.: Ir al gym"></label>
+            <label>Monedas (cada vez)<input id="game-task-coins" type="number" min="1" max="10000" step="1" inputmode="numeric" placeholder="30"></label>
+            <label>Veces<input id="game-task-times" type="number" min="1" max="20" step="1" inputmode="numeric" value="1"></label>
+            <label>Cada<select id="game-task-every"><option value="dia">día</option><option value="dias">días fijos</option><option value="semana">semana</option><option value="una">una sola vez</option></select></label>
+            <label>Sección<select id="game-task-section"><option value="">Sin sección</option></select></label>
+            <fieldset id="game-task-days" class="game-days wide" hidden><legend>Qué días toca</legend><label title="lunes"><input type="checkbox" data-day="0" aria-label="lunes">L</label><label title="martes"><input type="checkbox" data-day="1" aria-label="martes">M</label><label title="miércoles"><input type="checkbox" data-day="2" aria-label="miércoles">X</label><label title="jueves"><input type="checkbox" data-day="3" aria-label="jueves">J</label><label title="viernes"><input type="checkbox" data-day="4" aria-label="viernes">V</label><label title="sábado"><input type="checkbox" data-day="5" aria-label="sábado">S</label><label title="domingo"><input type="checkbox" data-day="6" aria-label="domingo">D</label></fieldset>
+            <label class="game-extra wide"><input id="game-task-extra" type="checkbox">Si la repites, también da monedas (hasta 20 veces por día o semana)</label>
+            <p id="game-task-preview" class="fine wide" aria-live="polite"></p>
+            <div class="jobs-actions wide"><button id="game-task-save" type="submit">Añadir tarea</button><button id="game-task-cancel" type="button" class="link-button" hidden>Cancelar cambio</button></div>
+          </form>
+          <details id="game-sections-box" class="game-sections-box"><summary>Tus secciones</summary>
+            <p class="fine">Agrupa tus tareas como quieras. Si quitas una sección, sus tareas pasan a «Sin sección» con todo lo que ganaron.</p>
+            <div id="game-sections" class="game-sections"></div>
+            <form id="game-section-form" class="game-form game-section-form">
+              <label>Ícono<input id="game-section-icon" maxlength="8" autocomplete="off" placeholder="📚"></label>
+              <label>Sección nueva<input id="game-section-name" maxlength="30" autocomplete="off" placeholder="Ej.: Estudio"></label>
+              <div class="jobs-actions"><button id="game-section-save" type="submit">Añadir sección</button></div>
+            </form>
+          </details>
+        </details>
+        <details class="help-section" id="game-history-box"><summary>Movimientos</summary><div id="game-history" class="game-history"></div></details>
+        <details class="help-section" id="game-rules-box"><summary data-help="game-rules-help" aria-describedby="game-rules-help">Reglas</summary>
+          <p id="game-rules-help" hidden>Los cambios valen desde esta semana; las semanas pasadas conservan sus reglas y sus bonos.</p>
+          <form id="game-rules-form" class="game-form game-rules"></form>
+        </details>
+      </div>
+      <div id="game-album-view" hidden></div>
+      <div id="game-shop-view" hidden>
+        <header class="market-sign"><h3>Callejón de la Llama</h3><span id="game-shop-balance" class="market-balance" aria-live="polite"></span></header>
+        <div id="game-sales"></div>
+        <details class="help-section" id="game-shop-box" open><summary data-help="game-shop-help" aria-describedby="game-shop-help">Premios y protectores</summary>
+          <p id="game-shop-help" hidden>Premios y cosas que quieres comprarte, con su precio en monedas (o escribe el precio con su símbolo, como £15 o MX$300, y DOBBY lo pasa a monedas). Solo se canjean con monedas que ya ganaste: la barra dice cuánto te falta y cuántos CVs o tareas son. Al canjear uno, DOBBY lo resta y lo apunta en Movimientos; si te equivocaste, ahí mismo lo deshaces. DOBBY no paga nada: el premio te lo das tú.</p>
+          <div id="game-shop" class="game-shop"></div>
+          <form id="game-reward-form" class="game-form game-inline">
+            <label>Premio o algo que quieres comprarte<input id="game-reward-name" maxlength="80" autocomplete="off" placeholder="Ej.: Tenis nuevos"></label>
+            <label>Precio<input id="game-reward-price" maxlength="12" inputmode="decimal" autocomplete="off" placeholder="1500 o £15"></label>
+            <div class="jobs-actions"><button id="game-reward-save" type="submit">Añadir a la tienda</button></div>
+          </form>
+        </details>
+        <details class="help-section" id="game-cash-box" open><summary data-help="game-cash-help" aria-describedby="game-cash-help">Canjear por dinero</summary>
+          <p id="game-cash-help" hidden>Convierte monedas en dinero que te permites gastar en lo que quieras. DOBBY no mueve dinero: lleva la cuenta de cuánto te ganaste.</p>
+          <form id="game-cash-form" class="game-form game-inline">
+            <label><span id="game-cash-unit">Libras</span><input id="game-cash-pounds" type="number" min="0.01" max="10000" step="0.01" inputmode="decimal" placeholder="5"></label>
+            <p id="game-cash-price" class="fine"></p>
+            <div class="jobs-actions"><button id="game-cash-save" type="submit">Canjear</button></div>
+          </form>
+        </details>
+      </div>
+    </div>
+    <p id="game-status" class="fine" role="status" aria-live="polite"></p>
+  </section>
+  <section id="settings" class="page" hidden><p class="panel-intro">Se guarda en este equipo y se aplica al momento.</p>
+    <div class="settings-top">
+      <div class="settings-tabs" role="tablist" aria-label="Partes de Ajustes"><button id="settings-tab-btn-connections" type="button" role="tab" data-settings-tab="connections" aria-selected="false" aria-controls="settings-panel-connections" tabindex="-1" title="Conexiones: ChatGPT, Claude y Gemini, su uso y sus herramientas"><span class="settings-tab-icon" aria-hidden="true">🔌</span><span>Conexiones</span></button><button id="settings-tab-btn-look" type="button" role="tab" data-settings-tab="look" aria-selected="true" aria-controls="settings-panel-look" title="Apariencia: tema, color y estilo por sección"><span class="settings-tab-icon" aria-hidden="true">🎨</span><span>Apariencia</span></button><button id="settings-tab-btn-phone" type="button" role="tab" data-settings-tab="phone" aria-selected="false" aria-controls="settings-panel-phone" tabindex="-1" title="Celular: la app del celular y tu propia app"><span class="settings-tab-icon" aria-hidden="true">📱</span><span>Celular</span></button><button id="settings-tab-btn-notices" type="button" role="tab" data-settings-tab="notices" aria-selected="false" aria-controls="settings-panel-notices" tabindex="-1" title="Avisos y WhatsApp (Muse)"><span class="settings-tab-icon" aria-hidden="true">🔔</span><span>Avisos</span></button><button id="settings-tab-btn-dobby" type="button" role="tab" data-settings-tab="dobby" aria-selected="false" aria-controls="settings-panel-dobby" tabindex="-1" title="Dobby y la ventana de DOBBY"><span class="settings-tab-icon" aria-hidden="true">🤖</span><span>Dobby</span></button><button id="settings-tab-btn-modes" type="button" role="tab" data-settings-tab="modes" aria-selected="false" aria-controls="settings-panel-modes" tabindex="-1" title="Tus modos: Aprender, Harto y los que inventes"><span class="settings-tab-icon" aria-hidden="true">🎭</span><span>Modos</span></button><button id="settings-tab-btn-jobs" type="button" role="tab" data-settings-tab="jobs" aria-selected="false" aria-controls="settings-panel-jobs" tabindex="-1" title="Empleo: claves de Adzuna, Reed y LinkedIn"><span class="settings-tab-icon" aria-hidden="true">💼</span><span>Empleo</span></button></div>
+      <input id="settings-search" type="search" placeholder="Buscar en Ajustes…" aria-label="Buscar en Ajustes (en todas las pestañas)" autocomplete="off" spellcheck="false">
+    </div>
+    <p id="settings-search-empty" class="fine" hidden></p>
+    <div id="settings-body"></div>
+    <div id="settings-panel-jobs" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-btn-jobs" data-settings-panel="jobs" hidden>
+    <details class="help-section settings-section" id="jobs-keys-box"><summary data-help="keys-help" aria-describedby="keys-help">Empleo · claves de Adzuna, Reed y LinkedIn</summary>
+      <p id="keys-help" hidden>Se guardan solo en esta computadora y no vuelven a mostrarse completas. Deja un campo vacío para no cambiarlo.</p>
+      <div class="jobs-keys">
+        <label>Adzuna · App ID (de pago, opcional)<input id="key-adzuna_app_id" type="password" autocomplete="off"></label>
+        <label>Adzuna · App Key (de pago, opcional)<input id="key-adzuna_app_key" type="password" autocomplete="off"></label>
+        <label>Reed · API key<input id="key-reed_key" type="password" autocomplete="off"></label>
+        <label>LinkedIn · Client ID<input id="key-linkedin_client_id" type="password" autocomplete="off"></label>
+        <label>LinkedIn · Client Secret<input id="key-linkedin_client_secret" type="password" autocomplete="off"></label>
+      </div>
+      <div class="jobs-actions"><button type="button" id="jobs-save-keys" class="primary">Guardar claves</button></div>
+      <p id="jobs-keys-status" class="fine"></p>
+    </details>
+    </div>
+    <div id="settings-panel-connections" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-btn-connections" data-settings-panel="connections" hidden>
+      <div class="settings-section connections-settings"><button id="refresh-chat" data-help="connections-help" aria-describedby="connections-help">Actualizar conexión y uso</button><p id="connection-state" class="panel-intro"></p><div id="app-usage" class="usage-card" aria-label="Uso de DOBBY en los últimos siete días"></div><div id="connection-list" class="connection-grid"></div><p id="connections-help" hidden>Las cuotas son de la cuenta del proveedor y se comparten con sus otros usos. El consumo de DOBBY se registra aparte.</p></div>
+    </div>
+  </section>
+  <section id="help" class="page help-page" hidden>
+    <p class="help-intro">Enter envía el mensaje. Shift+Enter añade una línea.</p>
+    <details class="help-section"><summary>Escribir y recorrer el chat</summary><p>El cuadro de mensaje permanece abajo mientras subes para leer mensajes anteriores. El texto crece hasta un límite y después se desplaza dentro del cuadro. Contexto abre las notas y el material de referencia sin agrandar el pie de la ventana.</p></details>
+    <details class="help-section"><summary>Archivos e imágenes</summary><p>Usa el clip, arrastra archivos a DOBBY o pega una imagen. Puedes quitarlos con × antes de enviar. Se guardan localmente y solo se envían al modelo al pulsar Enviar.</p><p>Admite PNG, JPEG y WebP; texto y código; PDF con texto y DOCX. Los documentos aportan texto extraíble, sin sus imágenes, formato ni OCR. El modelo elegido debe admitir imágenes para recibirlas.</p><p>Máximo 6 archivos, 8 MiB por archivo y 16 MiB por mensaje. Los chats conservan los adjuntos. Las imágenes no se reenvían automáticamente en preguntas posteriores: adjunta de nuevo una imagen para volver a inspeccionarla.</p></details>
+    <details class="help-section"><summary>Limpieza antes de enviar</summary><p>DOBBY revisa localmente los mensajes largos o con muletillas de introducción. Cuando encuentra un recorte conservador, muestra la versión propuesta y el original antes de consultar al modelo. Puedes enviar cualquiera de las dos o volver a editar.</p><p>Solo ajusta muletillas claras y espacios redundantes. No resume tus ideas ni recorta el historial, las notas o los archivos. Conserva el original en el chat cuando envías una versión limpia. La revisión no llama a otra IA; la reducción se muestra en caracteres, no como una promesa de ahorro de tokens o cuota.</p><p>Puedes desactivarla en la configuración del mensaje. Si no encuentra un recorte seguro, continúa con el texto original.</p></details>
+    <details class="help-section"><summary>Qué significa D.O.B.B.Y.</summary><p><strong>Digital Organizer &amp; Brainstorming Buddy for You.</strong></p><p>Organizador digital y compañero de ideas para ti.</p></details>
+    <details class="help-section"><summary>Cómo funciona DOBBY</summary>
+      <ol>
+        <li>La interfaz recoge tu tarea, las opciones y las notas que marcaste.</li>
+        <li>Python prepara el contexto. Auto elige la forma de trabajar, la conexión, el modelo y el esfuerzo. Lo decide el modelo local si Ollama está activo, o reglas de palabras si no.</li>
+        <li>La herramienta oficial del destino elegido envía la consulta con tu sesión: Codex para ChatGPT o Claude Code para Claude.</li>
+        <li>La respuesta vuelve a esta pantalla.</li>
+        <li>SQLite guarda la conversación, la configuración y el uso que informó la conexión.</li>
+        <li>En Chats puedes recuperar esos datos. Pulsar el nombre del modelo abre su ficha sin hacer otra consulta.</li>
+      </ol>
+    </details>
+    <details class="help-section"><summary>Tokens y cuota de la cuenta</summary>
+      <p>Cada respuesta muestra los tokens que informó la conexión. La entrada incluye instrucciones, tarea, notas y mensajes anteriores enviados; la salida corresponde a lo generado.</p>
+      <p>Junto a los tokens se muestra el cambio de cuota observado durante esa acción, por ejemplo ≈1 %. Se compara el contador antes y después; es una aproximación y puede incluir otros usos, retrasos o redondeo.</p>
+      <p>Conexiones separa el consumo registrado por DOBBY en los últimos 7 días de la cuota compartida de la cuenta. Consultar estos datos no genera otra respuesta.</p>
+      <p>Los mensajes antiguos sin medición no permiten reconstruir su porcentaje. Si el contador no cambia, se indica que el cambio no es detectable; eso no significa consumo cero. Si faltan lecturas comparables, el porcentaje se muestra como no disponible.</p>
+      <p>La ficha puede mostrar la diferencia observada en puntos porcentuales entre dos lecturas. El redondeo y otros usos de la cuenta también influyen en esa diferencia.</p>
+      <p>Una cuota no disponible se muestra como desconocida. No se transforma un número de tokens en porcentaje semanal. Los mensajes antiguos pueden no tener guardado el criterio de selección original.</p>
+    </details>
+    <details class="help-section"><summary>Auto y cuota baja</summary>
+      <p>Auto elige la conexión antes de enviar: Claude para Desarrollo y ChatGPT para lo demás. Si esa conexión no está disponible o le queda menos del 10 %, usa la otra. Si ninguna tiene cuota suficiente, pregunta antes de enviar. Con un 10 % exacto no se activa ese aviso.</p>
+      <p>Si no hay un dato de cuota disponible, lo avisa; no lo interpreta como 0 %. Puedes decidir no enviar el mensaje.</p>
+      <p>Cambiar a otra versión GPT de la misma cuenta no garantiza recuperar cuota. Las conexiones pendientes no se ofrecen como alternativas reales. Si la calidad de una alternativa no está evaluada, se indica como desconocida.</p>
+    </details>
+    <details class="help-section" open><summary>Primera conversación · 5 pasos</summary>
+      <ol>
+        <li>Deja Destino en <strong>Auto</strong> para que DOBBY elija o fija una conexión comprobada, como <strong>Claude</strong>.</li>
+        <li>Escribe: <q>Dame tres tareas de diez minutos para empezar mi proyecto</q>.</li>
+        <li>Pulsa <strong>Enter</strong> o <strong>Enviar</strong>. La respuesta aparecerá aquí mismo.</li>
+        <li>Escribe <q>Desarrolla la primera en dos pasos</q> y envía. La conversación mantiene el contexto.</li>
+        <li>Usa <strong>Nueva conversación</strong> para empezar otra. Puedes volver a esta desde <strong>Chats</strong>.</li>
+      </ol>
+    </details>
+    <details class="help-section"><summary>Destino, modelo y esfuerzo</summary>
+      <p>Pulsa Auto en el cuadro de mensaje para abrir la configuración. Puedes dejar cada opción en Auto o elegirla manualmente. Abrir la ficha y cambiar opciones no envía el mensaje.</p>
+      <dl>
+        <dt>Destino</dt><dd>La conexión que responde. Auto elige entre ChatGPT y Claude según la tarea, la cuota y lo que admite cada una. También puedes fijar una. Claude necesita Claude Code instalado y tu sesión iniciada.</dd>
+        <dt>Modelo</dt><dd>La versión que usará la consulta. El selector muestra el catálogo disponible. Auto elige según la tarea entre los modelos incluidos en tu plan. Si fijas uno, se respeta siempre.</dd>
+        <dt>Esfuerzo</dt><dd>Cuánto razonamiento solicitas al modelo. Puedes combinar, por ejemplo, GPT-6.1 Sol con Max. Auto baja el esfuerzo en tareas sencillas y lo sube en las exigentes. Las opciones cambian según el modelo.</dd>
+        <dt>Otros destinos</dt><dd>Conexiones muestra qué falta para cada cuenta. Comprobar Claude revisa la herramienta oficial y su sesión; no envía una tarea al modelo. Gemini y Grok siguen pendientes. No se redirige una selección manual a otro proveedor.</dd>
+      </dl>
+    </details>
+    <details class="help-section"><summary>Proyecto y forma de trabajar</summary>
+      <dl>
+        <dt>Proyecto y botón +</dt><dd>Organizan conversaciones, memoria y contexto. Cada proyecto tiene sus chats.</dd>
+        <dt>Nueva conversación</dt><dd>Empieza un hilo vacío dentro del proyecto actual.</dd>
+        <dt>Auto</dt><dd>Deduce la forma de trabajar de tu tarea.</dd>
+        <dt>General</dt><dd>Respuesta directa.</dd>
+        <dt>Desarrollo</dt><dd>Propone un cambio y cómo comprobarlo. El chat puede escribir código como texto.</dd>
+        <dt>Estudio</dt><dd>Pistas y preguntas. Pide la solución completa cuando la necesites.</dd>
+        <dt>Escritura</dt><dd>Redacción con los hechos que aportes.</dd>
+      </dl>
+    </details>
+    <details class="help-section"><summary>Memoria y material de referencia</summary>
+      <p>Escribe «Recuerda que…» para proponer una memoria. Antes de guardarla podrás revisar el título y el dato, y elegir Este proyecto o General. Si solo escribes «recuerda esto», se te pedirá el contenido. No guardar, Escape o pulsar fuera conserva el borrador sin guardar.</p>
+      <p>Guardar solo una memoria es una acción local y no consulta al modelo. Después estará en Memoria; Auto puede recuperarla por relevancia, o puedes fijarla manualmente en Contexto. Si el mensaje también pide una respuesta, continuará hacia el modelo después de confirmar el guardado.</p>
+      <dl>
+        <dt>Material de referencia</dt><dd>Pega el código, el error o los datos que necesite la consulta.</dd>
+        <dt>Memoria</dt><dd>Crea o edita notas y apruébalas después de revisarlas.</dd>
+        <dt>Memoria para esta tarea</dt><dd>Auto busca entre las notas aprobadas generales y del proyecto. Marca las que quieras fijar, o elige Manual / Sin memoria.</dd>
+        <dt>Sugerir notas</dt><dd>Busca coincidencias de palabras entre las notas aprobadas. No marca notas por ti.</dd>
+        <dt>Ver contexto antes de enviar</dt><dd>Prepara una vista previa opcional. También puedes copiarla o descargarla para usarla fuera de la app.</dd>
+      </dl>
+    </details>
+    <details class="help-section"><summary>Chats y conexiones</summary>
+      <dl>
+        <dt>Chats</dt><dd>Las conversaciones y respuestas se guardan automáticamente. Pulsa cualquier parte de una tarjeta para continuar la conversación. Los contextos que guardaste manualmente siguen apareciendo aparte.</dd>
+        <dt>Conexiones</dt><dd>En Ajustes → Conexiones. Estado del acceso a cada destino. Comprobar conexión vuelve a consultar la sesión y los modelos.</dd>
+      </dl>
+      <p>Puedes abrir y cerrar los paneles sin perder el borrador. Usa × o Escape para cerrarlos.</p>
+    </details>
+  </section>
+</aside>
+<dialog id="elf-activation" aria-labelledby="elf-activation-title" aria-describedby="elf-activation-description">
+  <h2 id="elf-activation-title">Activar {{free_mode}}</h2>
+  <p id="elf-activation-description">DOBBY podrá consultar tus carpetas y archivos locales y hacer cambios reversibles sin preguntarte a cada paso. Lo que lea para responder se enviará a la IA que elijas.</p>
+  <p>Solo preguntará ante una duda importante o una acción de riesgo: comandos, acceso web o cambios que no pueda tratar como reversibles. Las credenciales, los datos internos de DOBBY y los respaldos siguen protegidos.</p>
+  <p class="fine">Puedes pegar una ruta en el chat. Consultará lo necesario, sin subir la carpeta completa. El trabajo con herramientas consume el plan de la conexión.</p>
+  <p id="elf-activation-error" role="alert"></p>
+  <div class="actions"><button id="elf-activation-cancel" type="button" autofocus>Seguir en Normal</button><button id="elf-activation-confirm" class="primary" type="button">Activar en este chat</button></div>
+</dialog>
+<dialog id="memory-intent-dialog" aria-labelledby="memory-intent-heading" aria-describedby="memory-intent-intro memory-intent-note">
+  <div class="section-heading"><h2 id="memory-intent-heading">Guardar en memoria</h2></div>
+  <p id="memory-intent-intro" class="memory-intent-intro">Revisa el dato y elige dónde guardarlo.</p>
+  <div class="memory-intent-fields">
+    <div><label for="memory-intent-title">Título</label><input id="memory-intent-title" type="text" maxlength="160" required></div>
+    <div><label for="memory-intent-body">Dato para recordar</label><textarea id="memory-intent-body" rows="5" maxlength="16000" required></textarea></div>
+    <div><label for="memory-intent-category">Categoría</label><select id="memory-intent-category"><option value="trabajo">Trabajo</option><option value="escuela">Escuela</option><option value="vida_personal">Vida personal</option><option value="proyectos">Proyectos</option><option value="otros" selected>Otros</option></select></div><div><label for="memory-intent-scope">Dónde guardarlo</label><select id="memory-intent-scope" aria-describedby="memory-intent-project"><option value="project" selected>Este proyecto</option><option value="global">General · todos los proyectos</option></select><p id="memory-intent-project"></p></div>
+  </div>
+  <div class="memory-organization"><label for="memory-intent-subgroup">Subgrupo</label><input id="memory-intent-subgroup" maxlength="80" list="memory-intent-subgroup-choices" placeholder="General"><datalist id="memory-intent-subgroup-choices"></datalist><details class="memory-project-priorities"><summary>Prioridad por proyecto</summary><p class="fine">Orienta Auto. La disponibilidad General / Este proyecto sigue definiendo dónde puede usarse. Las notas fijadas manualmente tienen prioridad sobre estas preferencias.</p><div id="memory-intent-relevance"></div></details></div>
+  <p id="memory-intent-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  <div class="memory-intent-footer"><div class="actions"><button id="memory-intent-cancel" type="button" autofocus>No guardar</button><button id="memory-intent-save" type="button" class="primary">Guardar memoria</button></div><p id="memory-intent-note" class="fine">Solo se guarda al confirmarlo. Auto recupera las memorias relevantes; también puedes fijarlas manualmente.</p></div>
+</dialog>
+<dialog id="note-dialog" aria-labelledby="note-heading"><form id="note-form"><div class="section-heading"><h2 id="note-heading">Nueva nota</h2><button type="button" class="close" data-close="note-dialog" aria-label="Cerrar">×</button></div><label>Título<input id="note-title" required maxlength="160"></label><label>Contenido<textarea id="note-body" rows="6" required maxlength="16000"></textarea></label><label>Categoría<select id="note-category"><option value="trabajo">Trabajo</option><option value="escuela">Escuela</option><option value="vida_personal">Vida personal</option><option value="proyectos">Proyectos</option><option value="otros" selected>Otros</option></select></label><div class="memory-organization"><label for="note-subgroup">Subgrupo</label><input id="note-subgroup" maxlength="80" list="note-subgroup-choices" placeholder="General"><datalist id="note-subgroup-choices"></datalist><details class="memory-project-priorities"><summary>Prioridad por proyecto</summary><p class="fine">Orienta Auto. La disponibilidad General / Este proyecto sigue definiendo dónde puede usarse. Las notas fijadas manualmente tienen prioridad sobre estas preferencias.</p><div id="note-relevance"></div></details></div><label class="check"><input type="checkbox" id="note-global"> Disponible en todos mis proyectos</label><label class="check"><input type="checkbox" id="note-approved"> He revisado esta nota y puede usarse como memoria</label><label class="check"><input type="checkbox" id="note-always"> Priorizar en Auto (contexto básico)</label><p class="fine">Auto solo usa notas aprobadas generales o de este proyecto, dentro de su límite. Manual permite fijar cuáles enviar.</p><button class="primary" type="submit">Guardar nota</button></form></dialog>
+<dialog id="project-dialog" aria-labelledby="project-heading"><form id="project-form"><div class="section-heading"><h2 id="project-heading">Un nuevo proyecto</h2><button type="button" class="close" data-close="project-dialog" aria-label="Cerrar">×</button></div><label>Nombre<input id="new-name" required maxlength="100"></label><label>Objetivo<textarea id="new-goal" rows="3" required maxlength="2000"></textarea></label><label>Dentro de<select id="new-parent"></select></label><label id="new-project-move-row" class="check" hidden><input type="checkbox" id="new-project-move"> Mover este chat al proyecto nuevo</label><button class="primary" type="submit">Crear proyecto</button></form></dialog>
+<dialog id="move-chat-dialog" aria-labelledby="move-chat-heading"><form id="move-chat-form"><div class="section-heading"><h2 id="move-chat-heading">Mover chat</h2><button type="button" class="close" data-close="move-chat-dialog" aria-label="Cerrar">×</button></div><p id="move-chat-title" class="move-chat-title"></p><label>Llevarlo a<select id="move-chat-project" aria-label="Proyecto de destino"></select></label><div id="move-chat-new" hidden><label>Nombre del proyecto nuevo<input id="move-chat-name" maxlength="100"></label><label>Objetivo<textarea id="move-chat-goal" rows="2" maxlength="2000"></textarea></label></div><p class="fine">Se mueven sus mensajes, respuestas, valoraciones y archivos. Desde ahí, cada mensaje nuevo lleva las instrucciones y archivos de ese proyecto.</p><p id="move-chat-error" class="fine" role="alert"></p><button id="move-chat-submit" class="primary" type="submit">Mover</button></form></dialog>
+<dialog id="reference-dialog" class="reference-dialog" aria-labelledby="reference-heading"><div class="section-heading"><h2 id="reference-heading">Usar otro chat como referencia</h2><button type="button" class="close" data-close="reference-dialog" aria-label="Cerrar">×</button></div>
+  <div id="reference-pick"><label for="reference-search" class="sr-only">Buscar chat</label><input id="reference-search" type="search" placeholder="Buscar por título o proyecto" autocomplete="off"><div id="reference-chats" class="reference-chats" role="list" aria-label="Tus chats"></div></div>
+  <div id="reference-parts-view" hidden><button id="reference-back" type="button" class="link-button">‹ Otros chats</button><h3 id="reference-title"></h3><p id="reference-where" class="fine"></p>
+    <div class="reference-quick"><button id="reference-whole" type="button">Usar todo el chat</button><span class="fine">o marca los mensajes o párrafos que quieras:</span></div>
+    <div id="reference-parts" class="reference-parts"></div>
+    <div class="reference-footer"><span id="reference-count" class="fine"></span><button id="reference-add" type="button" class="primary" disabled>Añadir lo marcado</button></div></div>
+  <p id="reference-error" class="fine" role="alert"></p>
+</dialog>
+<dialog id="knowledge-file-dialog" class="knowledge-file-dialog" aria-labelledby="knowledge-file-heading"><form id="knowledge-file-form"><div class="section-heading"><h2 id="knowledge-file-heading">Nueva nota</h2><button type="button" class="close" data-close="knowledge-file-dialog" aria-label="Cerrar">×</button></div><label>Nombre<input id="knowledge-file-name" required maxlength="180"></label><label>Carpeta<input id="knowledge-file-folder" list="knowledge-folders" maxlength="300" placeholder="Sin carpeta"></label><label>Texto<textarea id="knowledge-file-text" rows="14" maxlength="64000"></textarea></label><p id="knowledge-file-info" class="fine"></p><div class="knowledge-file-actions"><button id="knowledge-file-delete" type="button" hidden>Borrar del proyecto</button><button class="primary" type="submit">Guardar</button></div></form></dialog>
+<datalist id="knowledge-folders"></datalist>
+<dialog id="configuration-dialog" aria-labelledby="configuration-title" aria-describedby="configuration-intro">
+  <div class="section-heading"><h2 id="configuration-title" tabindex="0" data-help="configuration-intro configuration-footer-help" aria-describedby="configuration-intro configuration-footer-help">Configuración del mensaje</h2></div>
+  <p id="configuration-intro" hidden>Deja las opciones en Auto o elige cómo quieres trabajar.</p>
+  <div class="configuration-fields">
+    <div class="configuration-field"><label for="mode" data-help="mode-description">Forma de trabajar</label><select id="mode" data-help="mode-description" aria-label="Forma de trabajar" aria-describedby="mode-description"><option value="Automático">Auto</option></select><p id="mode-description" hidden>El estilo de la respuesta. Auto lo elige según tu mensaje.</p></div>
+    <div class="configuration-field destination-model-field"><label for="destination-model" data-help="provider-description model-description">Destino y modelo</label><button id="destination-model" type="button" class="destination-control" aria-haspopup="dialog" aria-controls="destination-picker" aria-describedby="provider-description model-description">Auto</button><p id="provider-description" hidden>Auto elige entre tus conexiones disponibles según la tarea y la cuota. Dentro de cada destino puedes elegir Auto o uno de sus modelos.</p><p id="model-description" hidden>Un modelo específico fija también su destino. Las opciones con créditos no se usan desde este selector.</p></div>
+    <select id="provider" hidden aria-hidden="true" tabindex="-1"><option value="Automático">Auto</option></select><select id="model" hidden aria-hidden="true" tabindex="-1"><option value="Automático">Auto</option></select>
+    <div class="configuration-field"><label for="effort" data-help="effort-description">Esfuerzo</label><select id="effort" data-help="effort-description" aria-label="Esfuerzo" aria-describedby="effort-description"><option value="Automático">Auto</option></select><p id="effort-description" hidden>El nivel de razonamiento solicitado. Auto lo ajusta según la tarea.</p></div>
+    <div class="configuration-field budget-field"><label for="budget">Tope de cuota de este mensaje <output id="budget-value" for="budget">Sin tope</output></label><input id="budget" type="range" min="0" max="30" step="1" value="0" aria-describedby="budget-description"><p id="budget-description" class="fine">Cuántos puntos de la cuota de la IA puede gastar este mensaje. Con tope, Claude en {{free_mode}} puede lanzar subagentes (cada uno espera tu aprobación) y DOBBY lo detiene al llegar al tope. Vuelve a «Sin tope» después de enviar.</p></div>
+  </div>
+  <details class="configuration-extra"><summary>Más opciones</summary><div class="cleanup-setting"><label for="message-cleanup" data-help="cleanup-help">Limpieza del mensaje</label><select id="message-cleanup" aria-describedby="cleanup-help"><option value="review">Auto · revisar antes de enviar</option><option value="off">Desactivada</option></select><p id="cleanup-help" hidden>Revisa muletillas y espacios sin consultar a otra IA. Si propone cambios, puedes comparar con el original.</p></div><p id="persona-help" hidden>Normal no accede al disco. Tus modos (como 📚 Aprender o 😤 Harto) conversan como Normal, pero con las reglas que tú escribiste; se editan en Ajustes → Modos. {{free_mode}} muestra un aviso al activarlo: ChatGPT puede consultar carpetas y archivos y editar texto; Claude además tiene comandos y web. Lecturas y cambios reversibles sin preguntas rutinarias; acciones de riesgo con confirmación. Gemini sigue sin herramientas. Credenciales, datos internos de DOBBY y respaldos permanecen protegidos.</p><details id="self-card" class="self-card" hidden><summary>Ver la ficha que recibe</summary><pre id="self-card-text"></pre></details></details>
+  <p id="configuration-current" hidden></p><p id="configuration-notice" class="fine" role="status" aria-live="polite" hidden></p>
+  <div id="configuration-description"></div>
+  <div class="configuration-footer"><p id="configuration-footer-help" hidden>Los cambios se aplican al siguiente mensaje. Cambiar opciones no envía nada.</p><button id="configuration-done" type="button" class="primary">Listo</button></div>
+</dialog>
+<dialog id="destination-picker" aria-labelledby="destination-picker-title">
+  <div class="section-heading"><button id="destination-back" type="button" class="icon-button" aria-label="Volver a destinos" hidden>←</button><h2 id="destination-picker-title">Destino</h2></div>
+  <div id="destination-choices" class="destination-choices"></div>
+  <p id="destination-picker-status" class="fine" role="status" aria-live="polite"></p>
+  <button id="destination-cancel" type="button">Cancelar</button>
+</dialog>
+<dialog id="cleanup-dialog" aria-labelledby="cleanup-title" aria-describedby="cleanup-intro cleanup-note">
+  <div class="section-heading"><h2 id="cleanup-title">Un mensaje más directo</h2></div>
+  <p id="cleanup-intro" class="fine">Revisa el recorte antes de enviar. La limpieza es local y no consulta a otra IA.</p>
+  <p id="cleanup-reasons" class="fine"></p>
+  <div class="cleanup-comparison"><div><label for="cleanup-original">Tu mensaje original</label><textarea id="cleanup-original" rows="5" readonly></textarea></div><div><label for="cleanup-proposed">Versión propuesta</label><textarea id="cleanup-proposed" rows="5" readonly></textarea></div></div>
+  <p id="cleanup-stats" role="status" aria-live="polite"></p>
+  <p id="cleanup-note" class="fine">Conservamos el original en el chat. Menos caracteres pueden reducir la entrada, pero no equivalen a un porcentaje de tokens o cuota. Si falta algún matiz, envía el original o vuelve a editar.</p>
+  <div class="actions"><button id="cleanup-cancel" type="button" autofocus>Volver</button><button id="cleanup-use-original" type="button">Enviar original</button><button id="cleanup-use-proposed" type="button" class="primary">Enviar versión limpia</button></div>
+</dialog>
+<dialog id="memory-tree-dialog" aria-labelledby="memory-tree-title">
+  <div class="memory-tree-head"><h2 id="memory-tree-title">Tu cerebro</h2><p id="memory-tree-count" class="fine"></p>
+    <input id="memory-tree-search" type="search" placeholder="Buscar en tus memorias" aria-label="Buscar en el árbol de memorias">
+    <button id="memory-tree-close" type="button" class="memory-tree-close" data-close="memory-tree-dialog" aria-label="Cerrar el árbol" title="Cerrar (Esc o clic fuera)"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"/></svg><span>Cerrar</span></button></div>
+  <div class="memory-tree-bar"><div id="memory-tree-filters" class="memory-tree-filters" role="group" aria-label="Abrir una rama"></div>
+    <div class="memory-tree-tools" role="group" aria-label="Vista del árbol"><button id="memory-tree-zoom-out" type="button" aria-label="Alejar">−</button><span id="memory-tree-zoom" class="fine">100 %</span><button id="memory-tree-zoom-in" type="button" aria-label="Acercar">+</button>
+      <button id="memory-tree-fit" type="button">Encuadrar</button><button id="memory-tree-open-all" type="button">Abrir todo</button><button id="memory-tree-reset" type="button" title="Devuelve cada círculo a su lugar">Orden original</button></div></div>
+  <div class="memory-tree-stage"><svg id="memory-tree" role="group" aria-label="Árbol de memorias: centro, categorías, subgrupos y memorias"></svg></div>
+  <p class="fine memory-tree-help">Pulsa una rama para abrirla y otra vez para cerrarla. Rueda del ratón o + y − para el zoom; arrastra el fondo para moverte y arrastra un círculo para acomodarlo (se guarda en este navegador). Pulsa una hoja para abrir esa memoria; las huecas son borradores. Para salir: Cerrar, Esc o un clic fuera.</p>
+</dialog>
+<dialog id="message-info" aria-labelledby="message-info-title"><div class="section-heading"><h2 id="message-info-title">Configuración y uso</h2></div><div id="message-info-content"></div></dialog>
+<dialog id="quota-dialog" aria-labelledby="quota-title" aria-describedby="quota-summary quota-quality-note">
+  <div class="section-heading"><h2 id="quota-title">Queda poca cuota</h2></div>
+  <p id="quota-summary" class="quota-plan-summary"></p>
+  <div id="quota-details"></div>
+  <p id="quota-quality-note" class="fine"></p>
+  <div id="quota-alternatives"></div>
+  <div class="actions"><button id="quota-cancel" type="button" autofocus>No enviar</button><button id="quota-confirm" type="button" class="primary">Usar de todos modos</button></div>
+  <p class="fine">La decisión solo se aplica a este mensaje.</p>
+</dialog>
+<dialog id="version-dialog" aria-labelledby="version-title" aria-describedby="version-status">
+  <h2 id="version-title" tabindex="0" data-help="version-help" aria-describedby="version-help">Versiones de DOBBY</h2>
+  <p id="version-status" class="version-status" aria-live="polite">Comprobando la versión local…</p>
+  <dl class="version-facts"><dt>En esta pantalla</dt><dd id="version-page"></dd><dt>Servidor abierto</dt><dd id="version-running"></dd><dt>Disponible en la carpeta</dt><dd id="version-installed"></dd></dl>
+  <p id="version-action" class="fine"></p>
+  <p id="version-checked" class="fine"></p>
+  <p id="version-help" hidden>Se compara con el código de esta carpeta, sin consultar internet ni usar tokens.</p>
+  <div id="version-releases" class="version-releases"></div>
+  <div class="actions"><button id="version-reopen" type="button" hidden>Reabrir ahora</button><button id="version-check" type="button">Comprobar ahora</button><button type="button" data-close="version-dialog" class="primary">Listo</button></div>
+</dialog>
+<dialog id="post-alerts-dialog" aria-labelledby="post-alerts-title" aria-describedby="post-alerts-intro">
+  <h2 id="post-alerts-title">Hay publicaciones pendientes</h2>
+  <p id="post-alerts-intro">Estos posts no se completaron a la hora prevista. Revisa cada uno para publicarlo ahora o elegir otra fecha.</p>
+  <div id="post-alerts-list"></div>
+  <div class="actions"><button id="post-alerts-later" type="button" autofocus>Más tarde</button></div>
+</dialog>
+<p id="calendar-help" hidden>Descarga un archivo de calendario e impórtalo en el calendario de tu celular. Incluye un aviso 15 minutos antes. No informa fallos de envío ni se sincroniza solo; si cambias la fecha, sustituye el recordatorio anterior.</p>
+<dialog id="post-schedule-dialog" aria-labelledby="post-schedule-title" aria-describedby="post-schedule-help">
+  <h2 id="post-schedule-title" tabindex="0" data-help="post-schedule-help" aria-describedby="post-schedule-help">Programar publicaciones</h2>
+  <p id="post-schedule-help" hidden>Elige posts distintos en el orden de publicación y revisa su contenido. Se publican una vez cada uno, sin generar texto nuevo.</p>
+  <div class="post-schedule-controls">
+    <label>Primera publicación · hora local<input id="post-schedule-start" type="datetime-local" required></label>
+    <div id="post-schedule-interval-row"><label>Cada<input id="post-schedule-interval" type="number" min="1" max="365" value="3"></label><label>Intervalo<select id="post-schedule-unit"><option value="days">días</option><option value="weeks">semanas</option><option value="hours">horas</option></select></label></div>
+  </div>
+  <p class="fine">DOBBY debe estar abierto y la computadora despierta. Si se pierde el horario, el post queda pendiente de reprogramar y no se publica tarde.</p>
+  <div id="post-schedule-items" class="post-schedule-items"></div>
+  <div id="post-schedule-review" hidden><p id="post-schedule-account" class="fine"></p><div id="post-schedule-warnings" class="fine"></div><ol id="post-schedule-dates"></ol></div>
+  <div class="actions"><button type="button" id="post-schedule-close">Cancelar</button><button type="button" id="post-schedule-edit" hidden>Editar selección</button><button type="button" id="post-schedule-preview">Revisar horarios</button><button type="button" id="post-schedule-confirm" class="primary" disabled>Confirmar programación</button></div>
+</dialog>
+<dialog id="post-materials-dialog" aria-labelledby="post-materials-title" aria-describedby="post-materials-help">
+  <h2 id="post-materials-title">Complementar post</h2>
+  <p id="post-materials-draft" class="fine"></p>
+  <p id="post-materials-help" class="fine">Adjuntar y extraer es local. El PDF queda como referencia; solo las fotos que elijas se añaden al post.</p>
+  <div class="jobs-actions"><button id="post-materials-upload" type="button">Añadir archivos</button><input id="post-materials-files" type="file" accept=".pdf,.jpg,.jpeg,.png,.docx,.txt,.md" multiple hidden></div>
+  <details class="material-note"><summary>Añadir información con mis palabras</summary><label for="post-materials-note" class="sr-only">Información de apoyo</label><textarea id="post-materials-note" rows="3" maxlength="6000" placeholder="Qué hiciste tú, resultados confirmados o qué quieres que revise…"></textarea><button id="post-materials-save-note" type="button">Guardar como referencia</button></details>
+  <div id="post-materials-list"></div>
+  <details id="post-materials-images-box" hidden><summary id="post-materials-images-title">Imágenes encontradas</summary><p class="fine">Auto incluye las imágenes disponibles y propone las más útiles. Solo necesitas marcar casillas si eliges el modo manual.</p><div id="post-materials-images" class="material-images"></div></details>
+  <div class="material-review-controls"><label>Imágenes a revisar<select id="post-materials-image-mode"><option value="auto">Auto · imágenes disponibles</option><option value="manual">Elegir hasta 4 manualmente</option></select></label><label>Revisar con<select id="post-materials-provider"><option value="Automático">Auto</option><option>ChatGPT</option><option>Claude</option><option>Gemini</option></select></label><button id="post-materials-review" type="button">Revisar material con IA</button></div>
+  <p class="fine">Una consulta: post, hasta 12.000 caracteres y vistas numeradas de hasta 48 imágenes en Auto. La IA propone hasta 4 fotos; tú confirmas cuáles añadir. Usa un modelo visual ligero/normal con cuota comprobable de al menos 10 %.</p>
+  <p id="post-materials-status" role="status" aria-live="polite" class="fine"></p>
+  <div id="post-materials-result" hidden><h3>Propuesta para revisar</h3><p id="post-materials-review-source" class="fine"></p><p id="post-materials-summary"></p><p id="post-materials-visual-status" class="fine"></p><h3>Fotos propuestas</h3><p id="post-materials-photo-note" class="fine"></p><div id="post-materials-recommended" class="material-images"></div><div id="post-materials-findings"></div><div id="post-materials-questions"></div><details><summary>Comparar con el post anterior</summary><pre id="post-materials-before" class="draft-text"></pre></details><label for="post-materials-proposed">Post propuesto · puedes editarlo</label><textarea id="post-materials-proposed" rows="8" maxlength="3000"></textarea><button id="post-materials-apply" class="primary" type="button">Usar este texto en el borrador</button></div>
+  <div class="actions"><button id="post-materials-close" type="button" data-close="post-materials-dialog">Listo</button></div>
+</dialog>
+<dialog id="pdf-pages-dialog" aria-labelledby="pdf-pages-title"><form id="pdf-pages-form" method="dialog"><div class="section-heading"><h2 id="pdf-pages-title">¿Qué páginas del PDF?</h2><button type="button" class="close" id="pdf-pages-close" aria-label="Cerrar">×</button></div><p id="pdf-pages-text" class="fine"></p><div id="pdf-pages-list" class="pdf-pages"></div><div class="actions"><button type="button" id="pdf-pages-cancel">Cancelar</button><button type="submit" class="primary" id="pdf-pages-confirm">Añadir como fotos</button></div></form></dialog>
+<dialog id="jobs-dialog" aria-labelledby="jobs-dialog-title" aria-describedby="jobs-dialog-text">
+  <div class="section-heading"><h2 id="jobs-dialog-title"></h2></div>
+  <p id="jobs-dialog-text"></p>
+  <label for="jobs-dialog-input" class="sr-only">Texto</label><textarea id="jobs-dialog-input" rows="6"></textarea>
+  <div id="jobs-dialog-advice" class="post-advice" hidden></div>
+  <div id="jobs-dialog-images" class="jobs-photos" hidden></div>
+  <div class="actions"><button id="jobs-dialog-cancel" type="button" autofocus>Cancelar</button><button id="jobs-dialog-confirm" type="button" class="primary">Aceptar</button></div>
+</dialog>
+<dialog id="search-ai-review" aria-labelledby="search-ai-review-title">
+  <div class="section-heading"><h2 id="search-ai-review-title">Cambios propuestos</h2></div>
+  <p id="search-ai-review-source" class="fine"></p>
+  <p class="fine">Revisa todos los cambios que se guardarían, incluidos los que ya tenías sin guardar. La descripción de perfil no cambia tu expediente académico.</p>
+  <div id="search-ai-review-changes"></div><p id="search-ai-review-question"></p><p id="search-ai-review-error" class="error" role="alert"></p>
+  <div class="actions"><button id="search-ai-review-cancel" type="button" autofocus>Volver sin guardar</button><button id="search-ai-review-save" type="button" class="primary">Guardar cambios</button></div>
+</dialog>
+<dialog id="retry-dialog" aria-labelledby="retry-title" aria-describedby="retry-summary retry-question">
+  <div class="section-heading"><h2 id="retry-title">Gemini no respondió</h2></div>
+  <p id="retry-summary"></p>
+  <p id="retry-question"></p>
+  <div class="actions"><button id="retry-cancel" type="button" autofocus>No</button><button id="retry-confirm" type="button" class="primary">Intentar</button></div>
+  <p class="fine">Solo se aplica a este mensaje. Tu destino elegido no cambia.</p>
+</dialog>
+<dialog id="credits-dialog" aria-labelledby="credits-title" aria-describedby="credits-summary credits-note">
+  <div class="section-heading"><h2 id="credits-title">Este modelo requiere créditos</h2></div>
+  <p id="credits-summary"></p>
+  <p id="credits-note" class="fine">Se compran en Claude, en Ajustes › Uso. Después abre <code>claude</code> en PowerShell, elige el modelo con <code>/model</code> y acéptalo una vez. Cada mensaje con este modelo gastará tus créditos, no tu plan.</p>
+  <div class="actions"><a id="credits-buy" class="button primary" href="https://claude.ai/settings/usage" target="_blank" rel="noopener noreferrer">Comprar créditos en Claude</a><button id="credits-keep" type="button">Ya tengo créditos</button><button id="credits-cancel" type="button" autofocus>Elegir otro modelo</button></div>
+</dialog>
+<div id="contextual-help" role="tooltip" popover="manual" hidden></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<section id="setup-screen" class="setup-screen" role="dialog" aria-modal="true" aria-labelledby="setup-title" hidden></section>
+</body></html>
+

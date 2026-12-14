@@ -1,0 +1,13 @@
+{
+  "version": "0.1.103",
+  "releases": [
+    {
+      "version": "0.1.103",
+      "date": "2026-12-14",
+      "title": "Primera versión pública",
+      "changes": [
+        "Primera versión pública de Digital Organizer & Brainstorming Buddy for You."
+      ]
+    }
+  ]
+}

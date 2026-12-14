@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DOBBY</title>
+<!--WEB-->
+<!-- La app de DOBBY para el celular (0.1.63; con forma de app de chat desde 0.1.67). La arma workbench/mobile.py con estas piezas y la deja en tu Drive. -->
+<style>/*TEMAS*/</style>
+<style>/*ESTILO*/</style>
+<style>/*ARTE_RACHA*/</style>
+</head>
+<body>
+<div id="m-app" class="m-app">
+  <header class="m-top">
+    <button id="m-menu" type="button" class="m-round" aria-label="Menú: secciones y chats" aria-expanded="false" aria-controls="m-drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h11"/></svg></button>
+    <button id="m-title-box" type="button" class="m-title" aria-live="polite"><span id="m-title">DOBBY</span><span id="m-pc" class="m-dot" aria-hidden="true"></span></button>
+    <button id="m-shop-button" class="m-wallet" type="button" aria-controls="m-shop" aria-pressed="false" hidden><span class="m-coin" aria-hidden="true"></span><span id="m-balance">0</span><span class="m-wallet-label">Tienda</span></button>
+    <button id="m-bell" type="button" class="m-round m-bell" aria-label="Notificaciones" aria-controls="m-notes" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span id="m-bell-count" class="m-bell-count"></span></button>
+    <button id="m-new" type="button" class="m-round" aria-label="Chat nuevo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h8"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+  </header>
+  <p id="m-restart" class="m-warn" role="alert" hidden></p>
+  <div id="m-load" class="m-load" hidden>
+    <p id="m-load-text" role="status"></p>
+    <div class="m-load-actions">
+      <button id="m-load-retry" type="button" class="m-primary" hidden>Reintentar</button>
+      <button id="m-load-connect" type="button" hidden>Revisar conexión</button>
+    </div>
+  </div>
+  <main>
+    <!-- Chat con DOBBY (0.1.64-0.1.65); se ve como las apps de chat desde 0.1.67. -->
+    <section id="m-chat" class="m-section m-chat">
+      <p id="m-code" class="m-warn" hidden></p>
+      <div id="m-hello" class="m-hello">
+        <div class="m-greeting">
+          <img class="m-mark m-logo" src="__LOGO__" alt="" aria-hidden="true">
+          <div>
+            <h1 id="m-hello-text">Hola, {{owner}}</h1>
+            <p id="m-hello-pc" class="m-fine"></p>
+          </div>
+        </div>
+        <div class="m-ideas">
+          <button type="button" data-idea="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span class="m-idea-copy"><strong>Mis tareas de hoy</strong><small id="m-idea-tasks">Ver mis tareas</small></span></button>
+          <button type="button" data-idea="game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5Z"/></svg><span class="m-idea-copy"><strong>Mi racha</strong><small id="m-idea-streak">Ver mi semana</small></span></button>
+          <button type="button" data-idea="jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg><span class="m-idea-copy"><strong>Mis vacantes</strong><small>Revisar empleos</small></span></button>
+          <button type="button" data-idea="web"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span class="m-idea-copy"><strong>Buscar en internet</strong><small>Preguntarle a DOBBY</small></span></button>
+        </div>
+      </div>
+      <div id="m-chat-list" class="m-chat-list" aria-live="polite"></div>
+      <details id="m-key" class="m-key" hidden>
+        <summary>Configurar Gemini gratis</summary>
+        <p class="m-fine">Sácala en aistudio.google.com → Get API key (sin tarjeta, no cobra nada). Se guarda solo en tu cuenta de Google, no en tu Drive ni en la PC. Sin clave, Auto manda todo a tu PC.</p>
+        <div class="m-row"><input id="m-key-input" type="password" autocomplete="off" aria-label="Clave de Gemini" placeholder="Pega la clave"><button id="m-key-save" type="button">Guardar</button></div>
+      </details>
+      <form id="m-chat-form" class="m-composer">
+        <p id="m-chat-note" class="m-composer-note" hidden></p>
+        <div class="m-composer-box">
+          <button id="m-tools" type="button" class="m-tools" aria-label="Opciones de mensaje" aria-controls="m-composer-options" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h5m4 0h7M4 17h9m4 0h3"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button>
+          <textarea id="m-chat-text" rows="1" maxlength="8000" placeholder="Escríbele a DOBBY" aria-label="Mensaje para DOBBY"></textarea>
+          <button id="m-chat-send" type="submit" class="m-send" aria-label="Enviar" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+          <div id="m-composer-options" class="m-composer-row" hidden>
+            <button id="m-mode" type="button" class="m-pill" aria-haspopup="dialog"><span id="m-mode-name">Auto</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+            <button id="m-chat-web" type="button" class="m-pill" aria-pressed="false" title="El próximo mensaje va a tu PC y busca en internet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span>Internet</span></button>
+          </div>
+        </div>
+      </form>
+    </section>
+    <section id="m-game" class="m-section m-page" hidden>
+      <button type="button" class="m-shop-back" id="m-progress-button" aria-controls="m-game-progress" hidden>‹ Volver a mi racha</button>
+      <div id="m-game-progress"></div>
+      <div id="m-shop" hidden></div>
+    </section>
+    <section id="m-jobs" class="m-section m-page" hidden></section>
+    <section id="m-apply" class="m-section m-page" hidden>
+      <p class="m-fine">Para lo que mandaste por LinkedIn, Indeed o la web de una empresa. Cuenta como CV enviado; sin la prueba del envío no cuenta.</p>
+      <form id="m-apply-form" class="m-form">
+        <label>Puesto<input id="m-apply-title" maxlength="160" autocomplete="off" required></label>
+        <label>Empresa<input id="m-apply-employer" maxlength="120" autocomplete="off" required></label>
+        <label>Enlace (opcional)<input id="m-apply-url" maxlength="500" inputmode="url" autocomplete="off" placeholder="https://…"></label>
+        <label>Cómo la enviaste<textarea id="m-apply-note" rows="3" maxlength="1000" required placeholder="Ej.: por LinkedIn Easy Apply hoy"></textarea></label>
+        <button id="m-apply-save" type="submit" class="m-primary">Registrar CV enviado</button>
+      </form>
+    </section>
+    <section id="m-style" class="m-section m-page" hidden></section>
+    <nav class="m-dock" id="m-dock" aria-label="Navegación principal">
+      <button type="button" data-dock="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg><span>Inicio</span></button>
+      <button type="button" data-dock="game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3c0 5 6 6 6 12a7 7 0 0 1-14 0c0-3 2-5 4-7 0 3 1 4 2 4 1-3 0-5 2-9Z"/></svg><span>Racha</span></button>
+      <button type="button" data-dock="elfo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8Z"/><path d="M18.5 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9ZM5 16l.6 1.4L7 18l-1.4.6L5 20l-.6-1.4L3 18l1.4-.6Z"/></svg><span>{{free_mode}}</span></button>
+      <button type="button" data-dock="jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg><span>Vacantes</span></button>
+    </nav>
+  </main>
+</div>
+<div id="m-drawer" class="m-drawer" hidden>
+  <div class="m-drawer-back" data-close></div>
+  <nav class="m-drawer-panel" aria-label="Secciones y chats">
+    <div class="m-drawer-head"><strong>DOBBY</strong> <span id="m-version" class="m-fine"></span></div>
+    <button type="button" class="m-nav m-nav-new" data-new><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h8"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Chat nuevo</span></button>
+    <button type="button" class="m-nav" data-tab="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg><span>Chat</span></button>
+    <button type="button" class="m-nav" data-tab="game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5Z"/></svg><span>Racha y monedas</span></button>
+    <button type="button" class="m-nav" data-tab="jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg><span>Vacantes</span></button>
+    <button type="button" class="m-nav" data-tab="apply"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 14l2 2 4-4"/></svg><span>Registrar CV</span></button>
+    <button type="button" class="m-nav" data-tab="style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A4.7 4.7 0 0 0 22 9.7C22 5.9 17.5 3 12 3Z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg><span>Estilo</span></button>
+    <button type="button" class="m-nav" id="m-notes-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Notificaciones</span><span id="m-notes-count" class="m-fine"></span></button>
+    <p id="m-chats-label" class="m-drawer-label">Recientes</p>
+    <input id="m-chats-search" class="m-chats-search" type="search" placeholder="Buscar en tus chats" autocomplete="off" aria-label="Buscar en tus chats">
+    <div id="m-chats-list" class="m-chats"></div>
+    <div class="m-drawer-foot">
+      <p id="m-sync" class="m-fine" role="status" aria-live="polite">Leyendo tu Google Drive…</p>
+      <p id="m-foot" class="m-fine"></p>
+      <button id="m-refresh" type="button" class="m-nav m-nav-small"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span>Volver a leer tu Drive</span></button>
+      <button id="m-reconnect" type="button" class="m-nav m-nav-small" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 15 9M10 6l1-1a5 5 0 0 1 7 7l-1 1M14 18l-1 1a5 5 0 0 1-7-7l1-1"/></svg><span>Volver a conectar la app</span></button>
+    </div>
+  </nav>
+</div>
+<div id="m-notes" class="m-ask" hidden>
+  <div class="m-ask-box m-sheet m-notes" role="dialog" aria-modal="true" aria-labelledby="m-notes-title">
+    <div class="m-notes-head"><p id="m-notes-title"><strong>Notificaciones</strong></p><button type="button" id="m-notes-clear" class="m-link">Quitar todas</button></div>
+    <div id="m-notes-list" class="m-notes-list"></div>
+    <button type="button" id="m-notes-close">Cerrar</button>
+  </div>
+</div>
+<div id="m-modes" class="m-ask" hidden>
+  <div class="m-ask-box m-sheet" role="dialog" aria-modal="true" aria-labelledby="m-modes-title">
+    <p id="m-modes-title"><strong>¿Quién contesta?</strong></p>
+    <button type="button" class="m-option" data-mode="auto"><strong>Auto</strong><span>Lo sencillo, Gemini gratis aquí mismo. Lo pesado va como recado a tu PC.</span></button>
+    <button type="button" class="m-option" data-mode="gemini"><strong>Gemini gratis</strong><span>Todo aquí, sin tu PC. En el nivel gratis, Google puede usar lo que le escribas.</span></button>
+    <button type="button" class="m-option" data-mode="elfo"><strong>🤖 {{free_mode}} (tu PC)</strong><span>Tu PC hace cosas por ti: archivos, comandos y apps. Cada acción te pide permiso aquí antes.</span></button>
+    <button type="button" class="m-option" data-mode="pc"><strong>Mi PC</strong><span>Todo como recado a tu PC, con tus planes. Para lo privado.</span></button>
+  </div>
+</div>
+<div id="m-ask" class="m-ask" hidden>
+  <div class="m-ask-box" role="dialog" aria-modal="true" aria-labelledby="m-ask-title">
+    <p id="m-ask-title"><strong>¿Cómo la enviaste?</strong></p>
+    <p class="m-fine">Enlace, correo o fecha. Sin eso no se marca como enviada.</p>
+    <textarea id="m-ask-note" rows="3" maxlength="1000"></textarea>
+    <div class="m-row"><button id="m-ask-cancel" type="button">Cancelar</button><button id="m-ask-ok" type="button" class="m-primary">Marcar como Enviada</button></div>
+  </div>
+</div>
+<!-- Tu propia app (0.1.73): conectarla una vez con tu código de Google (versión 3) y su llave. -->
+<div id="m-connect" class="m-connect" hidden>
+  <div class="m-connect-box">
+    <img class="m-logo m-connect-logo" src="__LOGO__" alt="">
+    <h1>Conecta tu DOBBY</h1>
+    <p class="m-fine">Una sola vez. Abre el enlace que te llegó por correo al ejecutar <strong>crearLlave</strong> en tu código de Google, o pega aquí la dirección (termina en /exec) y la llave. Están en DOBBY de tu PC → Ajustes → Celular → Tu propia app.</p>
+    <label>Dirección de tu código de Google<input id="m-connect-url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <label>Llave<input id="m-connect-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="64 letras y números"></label>
+    <p id="m-connect-error" class="m-warn" role="alert" hidden></p>
+    <button id="m-connect-go" type="button" class="m-primary">Conectar</button>
+    <p class="m-fine">La llave se queda en este celular y en tu cuenta de Google. Nada pasa por tu PC ni por nadie más.</p>
+  </div>
+</div>
+<div id="m-toast" class="m-toast" role="status" aria-live="polite" hidden></div>
+<script>/*REGION*/</script>
+<script>/*ALBUM*/</script>
+<script>/*JUEGO*/</script>
+<script>window.DOBBY_APP_VERSION = "__VERSION__";</script>
+<script>/*APP*/</script>
+</body>
+</html>

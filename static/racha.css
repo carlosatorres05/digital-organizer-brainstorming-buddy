@@ -1,0 +1,79 @@
+/* Racha y monedas con estilo de juego (0.1.73), como en el celular: llama grande con los días seguidos, la semana en
+   bolitas, barras gruesas y botones gorditos que se hunden. Los colores del juego viven aquí, en variables propias
+   (--duo-…), y no cambian con el tema: el fondo y los textos siguen siendo los de tu Estilo. Va aparte de style.css
+   para que tools/colores.py no los convierta (son los mismos en claro y en oscuro). */
+.game-tab{--duo-green:#58cc02;--duo-green-dark:#46a302;--duo-blue:#1cb0f6;--duo-blue-dark:#1899d6;--duo-orange:#ff9600;--duo-orange-dark:#cc7800;
+  --duo-yellow:#ffc800;--duo-gold-dark:#cc9f00;--duo-red:#ff4b4b;--duo-off:#8a989f;--duo-white:#ffffff;--duo-ink-on-gold:#3d2c00;
+  font-family:ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Segoe UI",system-ui,sans-serif}
+
+/* Lo grande: la llama y la semana. */
+.duo-hero{display:flex;align-items:center;flex-wrap:wrap;gap:18px 28px;border:2px solid var(--line);border-radius:22px;padding:18px 20px;margin:4px 0 14px;background:var(--surface)}
+.duo-hero.lit{border-color:var(--flame-green)}
+.duo-count{display:flex;align-items:center;gap:6px}
+.duo-flame{width:52px;height:64px;flex:none;stroke:none;fill:none}
+.duo-flame .duo-flame-out{fill:var(--flame-green)}
+.duo-flame .duo-flame-in{fill:var(--flame-core)}
+.duo-flame.off .duo-flame-out{fill:var(--duo-off)}
+.duo-flame.off .duo-flame-in{fill:var(--line)}
+.duo-hero.lit .duo-flame{animation:duo-flicker 2.4s ease-in-out infinite;transform-origin:50% 90%}
+.duo-big{font-size:52px;line-height:1;font-weight:900;color:var(--ink)}
+.duo-hero:not(.lit) .duo-big{color:var(--ink)}
+.duo-words strong{display:block;font-size:19px;font-weight:800;color:var(--ink)}
+.duo-week{display:flex;gap:10px;margin-left:auto}
+.duo-day{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--muted)}
+.duo-day.now{color:var(--ink)}
+.duo-dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center}
+.duo-day.on .duo-dot{background:var(--flame-green);border-color:var(--flame-shadow);box-shadow:0 3px 0 var(--flame-shadow)}
+.duo-day.now:not(.on) .duo-dot{border-color:var(--flame-green);border-style:dashed}
+.duo-day.later .duo-dot{opacity:.5}
+.duo-dot .duo-flame{width:16px;height:20px}
+.duo-day.on .duo-flame-out{fill:var(--duo-white)}
+
+/* Fichas, barras y semanas. */
+.game-tab .game-card{border-width:2px;border-radius:18px}
+.game-tab .game-card strong{font-weight:900;font-size:22px}
+.game-tab .game-card.met,.game-tab .game-card.alive{border-color:var(--duo-green)}
+.game-tab .game-card.risk{border-color:var(--duo-orange)}
+.game-tab .game-bar{height:14px;background:var(--line)}
+.game-tab .game-bar span{background:var(--duo-green)}
+.game-tab .game-card.risk .game-bar span{background:var(--duo-orange)}
+.game-tab .game-item .game-progress{height:10px;background:var(--line)}
+.game-tab .game-item .game-progress span{background:var(--duo-yellow)}
+.game-tab .game-week{border-width:2px;border-radius:12px;font-weight:900;font-size:13px}
+.game-tab .game-week.cumplida{background:var(--duo-green);border-color:var(--duo-green-dark);color:var(--duo-white)}
+.game-tab .game-week.protegida{background:var(--duo-blue);border-color:var(--duo-blue-dark);color:var(--duo-white)}
+.game-tab .game-week.fallida{background:transparent;border-color:var(--duo-red);color:var(--duo-red)}
+.game-tab .game-week.en_curso{border-color:var(--duo-orange)}
+.game-tab .game-task{border-width:2px;border-radius:16px}
+.game-tab .game-check{width:36px;height:36px;border-width:3px}
+.game-tab .game-check:hover:not(:disabled){border-color:var(--duo-green)}
+.game-tab .game-task.done .game-check{opacity:1;background:var(--duo-green);border-color:var(--duo-green-dark);color:var(--duo-white)}
+.game-tab .game-task.done .game-check.again{cursor:pointer;background:var(--duo-blue);border-color:var(--duo-blue-dark)}
+.game-tab .game-check.partial{border-color:var(--duo-green);color:var(--duo-green-dark)}
+.game-tab .game-pill.met{background:var(--duo-green);color:var(--duo-white)}
+.game-tab .game-section-head strong{font-weight:900;font-size:16px}
+.game-tab .game-form .game-days label:has(input:checked){background:var(--duo-green);border-color:var(--duo-green-dark);color:var(--duo-white)}
+
+/* Botones gorditos (los de texto y la × se quedan como están). */
+.game-tab button:not(.link-button):not(.icon-button):not(.help-dot):not(.game-check){border:0;border-radius:14px;padding:9px 16px;font-weight:800;letter-spacing:.3px;
+  color:var(--duo-white);background:var(--duo-green);box-shadow:0 4px 0 var(--duo-green-dark);transition:transform .08s,box-shadow .08s}
+.game-tab button:not(.link-button):not(.icon-button):not(.help-dot):not(.game-check):active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 var(--duo-green-dark)}
+.game-tab .game-item button:not(.link-button):not(.icon-button):not(.help-dot){background:var(--duo-yellow);box-shadow:0 4px 0 var(--duo-gold-dark);color:var(--duo-ink-on-gold)}
+.game-tab button:not(.link-button):not(.icon-button):not(.help-dot):not(.game-check):disabled{background:var(--line);box-shadow:0 4px 0 var(--surface-raised);color:var(--muted)}
+@keyframes duo-flicker{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.04,.97) rotate(-2deg)}60%{transform:scale(.98,1.04) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.duo-hero.lit .duo-flame{animation:none}.game-tab button{transition:none}}
+@media (max-width:640px){.duo-week{margin-left:0;gap:6px}.duo-dot{width:30px;height:30px}}
+
+.game-tab{--flame-green:#39cd89;--flame-core:#d6ffab;--flame-shadow:#19734f}
+#game .game-views{display:flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:16px;margin:0 0 12px}
+#game .game-views button{flex:1;min-height:44px;border:0;border-radius:12px;padding:8px 14px;background:transparent;color:var(--muted);font-weight:700;box-shadow:none}
+#game .game-views button[aria-pressed="true"]{background:var(--surface-raised);color:var(--ink);box-shadow:inset 0 -3px var(--flame-green)}
+.market-sign{display:flex;align-items:flex-end;align-content:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  min-height:clamp(210px,28vw,350px);box-sizing:border-box;padding:20px;color:#fff4d6;background-color:#173c31;
+  background-image:linear-gradient(0deg,rgba(10,18,21,.94),rgba(10,18,21,.65) 18%,transparent 55%),url("ilustraciones/callejon-pc.webp");
+  background-size:cover;background-position:center,center 61%;
+  border:3px double #ae925a;border-radius:18px 18px 6px 6px}
+.market-sign h3{margin:0;color:inherit;font:600 clamp(22px,4vw,32px)/1.1 Georgia,serif}
+.market-balance{background:#112821;color:#ffe19b;border:1px solid #967d49;border-radius:100px;padding:6px 12px;font-size:14px;font-weight:700}
+#game-shop-view .help-section{margin-top:14px}
+#game-shop-view .game-item{border-inline-start:3px solid #957b48}

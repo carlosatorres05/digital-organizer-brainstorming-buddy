@@ -1,0 +1,19 @@
+# Personal data and keys: they never go to GitHub.
+.env
+.env.*
+!.env.example
+data/
+*.sqlite3
+*.sqlite3-*
+logs/
+*.log
+
+# Python and tools
+.version-publica
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+runtime-for-test/
+tests/dobby-*/
+tests/tmp*/

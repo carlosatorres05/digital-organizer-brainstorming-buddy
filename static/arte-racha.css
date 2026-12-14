@@ -1,0 +1,105 @@
+/* Las cuatro poses de Gemini comparten una sola lámina, de izquierda a derecha. */
+[data-pose]::before {
+  content: "";
+  display: block;
+  width: 154px;
+  aspect-ratio: 1;
+  background: url("ilustraciones/racha-poses.webp") left center / 400% 100% no-repeat;
+}
+[data-pose="cuida"]::before { background-position-x: 33.333333%; }
+[data-pose="celebra"]::before { background-position-x: 66.666667%; }
+[data-pose="semana"]::before { background-position-x: 100%; }
+
+#game-hero { container-type: inline-size; }
+.duo-hero {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-areas: "mascota cuenta texto" "mascota semana semana";
+  gap: 12px 18px;
+}
+.duo-hero::before { grid-area: mascota; }
+.duo-count { grid-area: cuenta; align-self: end; }
+.duo-words { grid-area: texto; align-self: end; }
+.duo-week { grid-area: semana; align-self: start; margin: 0; }
+@container (max-width: 560px) {
+  .duo-hero {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "cuenta texto" "mascota mascota" "semana semana";
+    gap: 10px; padding: 14px;
+  }
+  .duo-hero::before, .duo-week { justify-self: center; }
+  .duo-week { gap: 5px; }
+  .duo-dot { width: clamp(18px, 8cqw, 32px); height: auto; aspect-ratio: 1; }
+}
+
+.d-hero { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.d-hero-top { order: 0; }
+.d-hero::before { order: 1; width: clamp(120px, 33vw, 170px); }
+.d-week { order: 2; align-self: stretch; margin-top: 0; }
+
+/* El mismo álbum y el mismo mostrador de repetidas en la PC y el iPhone. */
+.album-page,.album-sales,.album-pack,.album-card{box-sizing:border-box}
+.album-page,.album-sales{display:grid;gap:12px;color:var(--ink);min-width:0}
+.album-page h3,.album-page h4,.album-sales h3,.album-pack h3,.album-pack p,.album-sale p,.album-caption{margin:0}
+.album-pack,.album-sales{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.album-pack{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;border-inline-start:3px solid #49be89;margin-block:4px}
+.album-pack>div,.album-sale>div{flex:1 1 145px;min-width:0}
+.album-pack p,.album-sale p,.album-caption{font-size:14px;color:var(--muted)}
+.album-seal{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#223a31;color:#a5f3c8;font:30px/1 Georgia,serif}
+.album-action{min-height:44px;cursor:pointer;border:1px solid #397558;border-radius:12px;padding:8px 14px;background:#214835;color:#deffea;font:600 14px/1.25 system-ui}
+.album-action:hover,.album-action:focus-visible{background:#2d6248}
+.album-controls{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.album-set-label{display:grid;gap:5px;font:600 13px/1.4 system-ui;color:var(--muted);min-width:0;max-width:100%}
+.album-set-label select{font:600 16px/1.3 system-ui;max-width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px}
+.album-finishes{display:flex;gap:4px}
+.album-finishes button{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.album-finishes button[aria-pressed="true"]{border-color:#55977a;background:#204332;color:#eaffef}
+.album-set-count{margin:0;font:600 13px/1.35 system-ui;color:var(--muted)}
+.album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr));gap:12px;padding:0;margin:0;list-style:none}
+.album-card{--foil:#c1c9b9;--shade:#37463d;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px 8px 11px;border:1px solid var(--foil);border-radius:12px;
+  background:linear-gradient(150deg,var(--shade),#151b19 74%);color:#fff4de}
+.album-card.tier-1{--foil:#95d3e5;--shade:#234451}
+.album-card.tier-2{--foil:#ddb3ee;--shade:#493050}
+.album-card.tier-3{--foil:#f3d17b;--shade:#604922}
+.album-card.tier-4{--foil:#f7bcdc;--shade:#71395d}
+.album-number,.album-card small{font:600 11px/1.4 system-ui;color:var(--foil)}
+.album-card strong{font:600 16px/1.22 Georgia,serif;overflow-wrap:anywhere}
+.album-inspect-button{display:block;width:100%;min-width:0;padding:0;background:transparent;border:0;border-radius:7px;color:inherit;cursor:zoom-in}
+.album-inspect-button:focus-visible,.album-inspect button:focus-visible{outline:3px solid #65d39b;outline-offset:2px}
+.album-surface{--light-x:50%;--light-y:50%;display:grid;position:relative;place-items:center;isolation:isolate;aspect-ratio:2/3;width:100%;margin-bottom:3px;
+  border-radius:7px;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,var(--shade,#44564c),#111b19 88%);box-shadow:inset 0 0 0 1px #dacfa437;
+  transform:perspective(720px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform 120ms ease-out}
+.album-surface img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+.album-symbol{font:clamp(28px,6vw,65px)/1 system-ui;color:var(--foil,#d5ded3)}
+.album-surface::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 140ms;
+  background:radial-gradient(ellipse at var(--light-x) var(--light-y),#fff5cba8,transparent 46%);mix-blend-mode:screen}
+.album-surface.lit::after{opacity:.48}
+.album-surface.chrome-print::after{opacity:.21;background:radial-gradient(ellipse at var(--light-x) var(--light-y),#fffaf5ed,transparent 38%),
+  linear-gradient(118deg,#ee6da4a6,#ffc877ad,#62dcbe99,#7999ebae,#da85e5a9);background-size:100% 100%,220% 220%;background-position:center,var(--light-x) var(--light-y)}
+.album-surface.chrome-print.lit::after{opacity:.64}
+.album-card.locked{background:var(--surface);border:1px dashed var(--line);color:var(--muted)}
+.album-card.locked .album-surface{background:repeating-linear-gradient(45deg,transparent,transparent 11px,#89978d14 12px),var(--surface);aspect-ratio:2/3}
+.album-card.locked .album-symbol,.album-card.locked .album-number,.album-card.locked small{color:var(--muted)}
+.album-card.locked .album-surface::after{display:none}
+.album-result{font-weight:700;border-top:1px solid var(--shade);padding-top:4px}
+.album-reveal{display:grid;gap:8px;border-block:1px solid var(--line);padding:14px 0}
+.album-sale{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding-block:8px;border-top:1px solid var(--line)}
+.album-inspect{box-sizing:border-box;width:min(92vw,430px);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;border-radius:18px;border:1px solid var(--line);
+  background:var(--surface,#1e2722);color:var(--ink,#ecf0e9);padding:16px;box-shadow:0 22px 70px #0008}
+.album-inspect[open]{display:grid;gap:9px;margin:auto}
+.album-inspect::backdrop{background:#09110ee8}
+.album-inspect h3,.album-inspect p{margin:0}
+.album-inspect h3{font:600 24px/1.15 Georgia,serif}
+.album-story{font-size:14px;line-height:1.4}
+.album-inspect-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 13px/1.3 system-ui}
+.album-stage{margin:auto;width:min(100%,35vh,350px);touch-action:none;cursor:grab}
+.album-stage:active{cursor:grabbing}
+.album-stage .album-surface{box-shadow:0 5px 18px #0006}
+.album-inspect [role="status"]:empty{display:none}
+@media(max-width:520px){.album-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.album-card{padding:6px 6px 8px}.album-card strong{font-size:15px}.album-set-label{width:100%}}
+@media(prefers-reduced-motion:reduce){.album-surface{transform:none;transition:none}.album-surface::after{transition:none}.album-surface.lit::after{opacity:0}.album-surface.chrome-print.lit::after{opacity:.21}}
+/* 0.1.96: Dobby respira (sube y baja un poco); con «Reducir movimiento» se queda quieto. */
+@keyframes dobby-respira { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(-1.5deg); } }
+[data-pose]::before { animation: dobby-respira 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+[data-pose="celebra"]::before, [data-pose="semana"]::before { animation-duration: 1.6s; }
+@media (prefers-reduced-motion: reduce) { [data-pose]::before { animation: none; } }
